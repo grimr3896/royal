@@ -4,7 +4,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Button } from '@/components/ui/button';
-import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetTrigger } from '@/components/ui/sheet';
 import { Menu, Utensils } from 'lucide-react';
 import type { NavItem } from '@/lib/types';
 import { cn } from '@/lib/utils';
@@ -60,11 +60,18 @@ export function Header() {
               </Button>
             </SheetTrigger>
             <SheetContent side="right">
-              <div className="flex flex-col h-full">
-                 <div className="flex items-center mb-8">
-                    <Utensils className="h-6 w-6 text-primary" />
-                    <span className="font-bold ml-2 font-headline">Evergreen Events</span>
-                </div>
+                <SheetHeader>
+                    <SheetTitle>
+                        <div className="flex items-center">
+                            <Utensils className="h-6 w-6 text-primary" />
+                            <span className="font-bold ml-2 font-headline">Evergreen Events</span>
+                        </div>
+                    </SheetTitle>
+                    <SheetDescription className="sr-only">
+                        Mobile navigation menu
+                    </SheetDescription>
+                </SheetHeader>
+              <div className="flex flex-col h-full pt-8">
                 <nav className="flex flex-col gap-6">
                   {navItems.map((item) => (
                     <Link
@@ -80,7 +87,7 @@ export function Header() {
                     </Link>
                   ))}
                 </nav>
-                <div className="mt-auto">
+                <div className="mt-auto pb-8">
                     <Button asChild className="w-full">
                         <Link href="/booking" onClick={closeSheet}>Book Now</Link>
                     </Button>
