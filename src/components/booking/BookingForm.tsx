@@ -1,6 +1,7 @@
 'use client';
 
-import { useFormState, useFormStatus } from 'react-dom';
+import { useActionState } from 'react';
+import { useFormStatus } from 'react-dom';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -67,7 +68,7 @@ function SubmitButton() {
 export function BookingForm() {
   const formRef = useRef<HTMLFormElement>(null);
   const initialState: FormState = { message: '', success: false };
-  const [state, formAction] = useFormState(requestQuote, initialState);
+  const [state, formAction] = useActionState(requestQuote, initialState);
 
   const form = useForm<z.infer<typeof bookingSchema>>({
     resolver: zodResolver(bookingSchema),
