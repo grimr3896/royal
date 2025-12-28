@@ -16,6 +16,7 @@ const navItems: NavItem[] = [
   { title: 'Services', href: '/services' },
   { title: 'Packages', href: '/packages' },
   { title: 'Gallery', href: '/gallery' },
+  { title: 'Contact', href: '/contact' },
   { title: 'Admin', href: '/admin/dashboard' },
 ];
 
