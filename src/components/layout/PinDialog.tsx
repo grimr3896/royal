@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import {
   Dialog,
   DialogContent,
@@ -19,6 +20,7 @@ export function PinDialog() {
   const { isPinModalOpen, setPinModalOpen, setUnlocked } = usePortal();
   const [pin, setPin] = useState('');
   const [error, setError] = useState('');
+  const router = useRouter();
 
   const handleVerify = () => {
     if (pin === ROYAL_PIN) {
@@ -26,6 +28,7 @@ export function PinDialog() {
       setPinModalOpen(false);
       setPin('');
       setError('');
+      router.push('/admin/dashboard');
     } else {
       setError('Invalid PIN. Please try again.');
     }
@@ -54,6 +57,7 @@ export function PinDialog() {
             type="password"
             value={pin}
             onChange={(e) => setPin(e.target.value)}
+            onKeyDown={(e) => e.key === 'Enter' && handleVerify()}
             placeholder="****"
             maxLength={4}
             className="text-center text-2xl tracking-[1rem]"

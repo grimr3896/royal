@@ -25,33 +25,18 @@ export function Header() {
   const pathname = usePathname();
   const { isUnlocked, setUnlocked } = usePortal();
   const [isSheetOpen, setSheetOpen] = useState(false);
-  const [navItems, setNavItems] = useState(baseNavItems);
-
-  useEffect(() => {
-    // If the portal is unlocked, add the "Portal" nav item.
-    // Otherwise, just use the base items.
-    if (isUnlocked) {
-      // Prevent adding duplicates
-      if (!navItems.some(item => item.href === portalNavItem.href)) {
-        setNavItems([...baseNavItems, portalNavItem]);
-      }
-    } else {
-      setNavItems(baseNavItems);
-    }
-    // This effect should ONLY re-run when `isUnlocked` changes.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isUnlocked]);
   
-  // Auto-lock feature
+  const isPortalPage = pathname === portalNavItem.href;
+  const showPortalTab = isUnlocked && isPortalPage;
+  
+  const navItems = showPortalTab ? [...baseNavItems, portalNavItem] : baseNavItems;
+
+  // Auto-lock feature: Lock the portal if we navigate away from it.
   useEffect(() => {
-    // If the portal is unlocked AND the user navigates away
-    // from the dashboard, re-lock the portal.
-    if (isUnlocked && pathname !== portalNavItem.href) {
+    if (isUnlocked && !isPortalPage) {
         setUnlocked(false);
     }
-  // This effect runs when the user navigates to a new page.
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pathname]);
+  }, [isUnlocked, isPortalPage, setUnlocked]);
 
   const closeSheet = () => setSheetOpen(false);
 
