@@ -8,16 +8,77 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+import { Button } from "@/components/ui/button"
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 import { collection, query, orderBy, onSnapshot } from 'firebase/firestore';
 import { db } from '@/firebase/client';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useTransition } from 'react';
 import type { Booking } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { AlertTriangle } from 'lucide-react';
+import { AlertTriangle, MoreHorizontal } from 'lucide-react';
+import { updateBookingStatus } from '@/lib/actions';
+import { useToast } from '@/hooks/use-toast';
+
+
+function StatusUpdater({ bookingId, currentStatus }: { bookingId: string, currentStatus: Booking['status'] }) {
+    const [isPending, startTransition] = useTransition();
+    const { toast } = useToast();
+
+    const handleStatusChange = (newStatus: Booking['status']) => {
+        if (newStatus === currentStatus) return;
+
+        startTransition(async () => {
+            const result = await updateBookingStatus(bookingId, newStatus);
+            if (result.success) {
+                toast({
+                    title: "Status Updated",
+                    description: result.message,
+                });
+            } else {
+                toast({
+                    variant: "destructive",
+                    title: "Error",
+                    description: result.message,
+                });
+            }
+        });
+    };
+
+    return (
+        <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+                <Button variant="ghost" className="h-8 w-8 p-0">
+                    <span className="sr-only">Open menu</span>
+                    <MoreHorizontal className="h-4 w-4" />
+                </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+                <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                <DropdownMenuItem onClick={() => handleStatusChange('Pending')} disabled={isPending || currentStatus === 'Pending'}>
+                    Mark as Pending
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => handleStatusChange('Confirmed')} disabled={isPending || currentStatus === 'Confirmed'}>
+                    Mark as Confirmed
+                </DropdownMenuItem>
+                 <DropdownMenuItem onClick={() => handleStatusChange('Completed')} disabled={isPending || currentStatus === 'Completed'}>
+                    Mark as Completed
+                </DropdownMenuItem>
+            </DropdownMenuContent>
+        </DropdownMenu>
+    );
+}
+
 
 export default function AdminDashboardPage() {
   const [bookings, setBookings] = useState<Booking[]>([]);
@@ -26,9 +87,6 @@ export default function AdminDashboardPage() {
 
   useEffect(() => {
     if (!db) {
-      // Firebase is not configured. We will show a loading/empty state
-      // instead of an aggressive error. The user will need to configure
-      // Firebase to see real data.
       setLoading(false);
       return;
     }
@@ -41,7 +99,7 @@ export default function AdminDashboardPage() {
         bookingsData.push({
           id: doc.id,
           ...data,
-          eventDate: data.eventDate.toDate(), // Convert Firestore Timestamp to JS Date
+          eventDate: data.eventDate.toDate(), 
         } as unknown as Booking);
       });
       setBookings(bookingsData);
@@ -83,7 +141,8 @@ export default function AdminDashboardPage() {
                     <TableHead>Event Date</TableHead>
                     <TableHead>Guests</TableHead>
                     <TableHead>Status</TableHead>
-                    <TableHead className="text-right">Requested On</TableHead>
+                    <TableHead>Requested On</TableHead>
+                    <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -94,7 +153,8 @@ export default function AdminDashboardPage() {
                         <TableCell><Skeleton className="h-6 w-24" /></TableCell>
                         <TableCell><Skeleton className="h-6 w-12" /></TableCell>
                         <TableCell><Skeleton className="h-6 w-20" /></TableCell>
-                        <TableCell className="text-right"><Skeleton className="h-6 w-24" /></TableCell>
+                        <TableCell><Skeleton className="h-6 w-24" /></TableCell>
+                        <TableCell className="text-right"><Skeleton className="h-8 w-8" /></TableCell>
                     </TableRow>
                     ))
                 ) : bookings.length > 0 ? (
@@ -117,12 +177,15 @@ export default function AdminDashboardPage() {
                             {booking.status}
                         </Badge>
                         </TableCell>
-                        <TableCell className="text-right">{format(booking.createdAt.toDate(), 'PPP')}</TableCell>
+                        <TableCell>{format(booking.createdAt.toDate(), 'PPP')}</TableCell>
+                        <TableCell className="text-right">
+                           <StatusUpdater bookingId={booking.id} currentStatus={booking.status} />
+                        </TableCell>
                     </TableRow>
                     ))
                 ) : (
                     <TableRow>
-                        <TableCell colSpan={5} className="text-center h-24">
+                        <TableCell colSpan={6} className="text-center h-24">
                             No booking requests yet. Once Firebase is configured, they will appear here.
                         </TableCell>
                     </TableRow>

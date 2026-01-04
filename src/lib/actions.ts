@@ -3,8 +3,9 @@
 import { z } from 'zod';
 import { Resend } from 'resend';
 import { format } from 'date-fns';
-import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
+import { addDoc, collection, doc, serverTimestamp, updateDoc } from 'firebase/firestore';
 import { db } from '@/firebase/server';
+import { revalidatePath } from 'next/cache';
 
 const bookingSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters.'),
@@ -125,4 +126,21 @@ export async function requestQuote(
     message: 'Thank you for your request! We will contact you shortly with a detailed quote.',
     success: true,
   };
+}
+
+export async function updateBookingStatus(bookingId: string, status: 'Pending' | 'Confirmed' | 'Completed') {
+    if (!db) {
+        console.error('Database not configured. Cannot update booking status.');
+        throw new Error('Database not configured.');
+    }
+
+    const bookingRef = doc(db, 'bookings', bookingId);
+    try {
+        await updateDoc(bookingRef, { status: status });
+        revalidatePath('/admin/dashboard'); // This will trigger a data re-fetch on the client
+        return { success: true, message: `Booking status updated to ${status}.` };
+    } catch (error) {
+        console.error('Error updating booking status:', error);
+        return { success: false, message: 'Failed to update booking status.' };
+    }
 }
