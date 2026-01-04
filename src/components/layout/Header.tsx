@@ -12,11 +12,9 @@ import { useState } from 'react';
 
 const navItems: NavItem[] = [
   { title: 'Home', href: '/' },
-  { title: 'About Us', href: '/about' },
   { title: 'Services', href: '/services' },
-  { title: 'Packages', href: '/packages' },
   { title: 'Gallery', href: '/gallery' },
-  { title: 'Contact', href: '/contact' },
+  { title: 'About & Contact', href: '/about-contact' },
   { title: 'Admin', href: '/admin/dashboard' },
 ];
 
