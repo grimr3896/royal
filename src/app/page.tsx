@@ -50,7 +50,7 @@ export default function Home() {
             <div className="text-center max-w-3xl mx-auto">
               <h2 className="text-3xl md:text-4xl font-headline font-bold text-primary">Our Promise to You</h2>
               <p className="mt-4 text-lg text-muted-foreground">
-                At Evergreen Events, we understand the importance of your special occasions. We are committed to delivering an experience marked by reliability, hygiene, and unparalleled professionalism.
+                At Savie Royal Kitchen, we understand the importance of your special occasions. We are committed to delivering an experience marked by reliability, hygiene, and unparalleled professionalism.
               </p>
             </div>
             <div className="mt-12 grid grid-cols-1 md:grid-cols-3 gap-8 text-center">

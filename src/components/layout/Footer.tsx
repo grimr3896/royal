@@ -13,7 +13,7 @@ export function Footer() {
       <div className="container mx-auto max-w-7xl py-12 px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           <div className="space-y-4">
-            <h3 className="text-xl font-headline font-bold">Evergreen Events</h3>
+            <h3 className="text-xl font-headline font-bold">Savie Royal Kitchen</h3>
             <p className="text-muted-foreground">
               Exceptional catering and event services for life’s most important moments.
             </p>
@@ -27,7 +27,7 @@ export function Footer() {
               </li>
               <li className="flex items-center gap-2">
                 <Mail className="w-4 h-4 text-accent" />
-                <a href="mailto:contact@evergreenevents.com" className="hover:text-primary">contact@evergreenevents.com</a>
+                <a href="mailto:contact@savie.com" className="hover:text-primary">contact@savie.com</a>
               </li>
               <li className="flex items-center gap-2">
                 <MapPin className="w-4 h-4 text-accent" />
@@ -51,7 +51,7 @@ export function Footer() {
           </div>
         </div>
         <div className="mt-12 border-t border-border pt-8 text-center">
-          <p className="text-muted-foreground">&copy; {new Date().getFullYear()} Evergreen Events. All Rights Reserved.</p>
+          <p className="text-muted-foreground">&copy; {new Date().getFullYear()} Savie Royal Kitchen. All Rights Reserved.</p>
         </div>
       </div>
     </footer>

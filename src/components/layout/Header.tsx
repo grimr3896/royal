@@ -31,7 +31,7 @@ export function Header() {
       <div className="container flex h-16 max-w-7xl items-center">
         <Link href="/" className="mr-6 flex items-center space-x-2">
           <Utensils className="h-6 w-6 text-primary" />
-          <span className="font-bold inline-block font-headline">Evergreen Events</span>
+          <span className="font-bold inline-block font-headline">Savie Royal Kitchen</span>
         </Link>
         <div className="flex flex-1 items-center justify-end space-x-2">
           <nav className="hidden md:flex gap-6">
@@ -65,7 +65,7 @@ export function Header() {
                     <SheetTitle>
                         <div className="flex items-center">
                             <Utensils className="h-6 w-6 text-primary" />
-                            <span className="font-bold ml-2 font-headline">Evergreen Events</span>
+                            <span className="font-bold ml-2 font-headline">Savie Royal Kitchen</span>
                         </div>
                     </SheetTitle>
                     <SheetDescription className="sr-only">

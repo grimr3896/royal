@@ -25,7 +25,7 @@ export type FormState = {
 };
 
 const ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'grimr3896@gmail.com';
-const FROM_EMAIL = process.env.FROM_EMAIL || 'Evergreen Events <noreply@yourdomain.com>';
+const FROM_EMAIL = process.env.FROM_EMAIL || 'Savie Royal Kitchen <noreply@yourdomain.com>';
 
 export async function requestQuote(
   prevState: FormState,
@@ -70,7 +70,7 @@ export async function requestQuote(
   }
   
   if (!process.env.RESEND_API_KEY) {
-    console.error('RESEND_API_KEY is not set. Skipping email sending.');
+    console.warn('RESEND_API_KEY is not set. Skipping email sending.');
     return {
       message: 'Thank you for your request! We will contact you shortly with a detailed quote.',
       success: true,
@@ -93,7 +93,7 @@ export async function requestQuote(
         <p>We will contact you to confirm availability and pricing.</p>
         <br/>
         <p>Regards,</p>
-        <p>The Evergreen Events Team</p>
+        <p>The Savie Royal Kitchen Team</p>
       `,
     });
 

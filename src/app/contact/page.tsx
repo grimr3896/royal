@@ -26,7 +26,7 @@ export default function ContactPage() {
                 </li>
                 <li className="flex items-center gap-3">
                   <Mail className="w-6 h-6 text-accent" />
-                  <a href="mailto:contact@evergreenevents.com" className="hover:text-primary">contact@evergreenevents.com</a>
+                  <a href="mailto:contact@savie.com" className="hover:text-primary">contact@savie.com</a>
                 </li>
                 <li className="flex items-start gap-3">
                   <MapPin className="w-6 h-6 text-accent mt-1" />
@@ -46,7 +46,7 @@ export default function ContactPage() {
           <div className="h-96 w-full rounded-lg overflow-hidden shadow-xl">
              <Image
                 src="https://picsum.photos/seed/map/1200/800"
-                alt="Map to Evergreen Events"
+                alt="Map to Savie Royal Kitchen"
                 width={1200}
                 height={800}
                 className="w-full h-full object-cover"

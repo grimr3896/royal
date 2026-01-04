@@ -128,19 +128,19 @@ export const testimonials: Testimonial[] = [
   {
     name: 'Sarah & Tom',
     role: 'Wedding Client',
-    quote: 'Evergreen Events made our wedding day absolutely perfect. The food was divine, and the staff was so attentive. Our guests are still talking about the salmon!',
+    quote: 'Savie Royal Kitchen made our wedding day absolutely perfect. The food was divine, and the staff was so attentive. Our guests are still talking about the salmon!',
     avatar: PlaceHolderImages.find(p => p.id === 'avatar-1')?.imageUrl ?? '',
   },
   {
     name: 'David Chen',
     role: 'Corporate Event Planner',
-    quote: 'For our annual conference, we needed reliability and class. Evergreen delivered on both. The setup was professional, and the food was a huge hit. We\'ll be booking them again next year.',
+    quote: 'For our annual conference, we needed reliability and class. Savie Royal Kitchen delivered on both. The setup was professional, and the food was a huge hit. We\'ll be booking them again next year.',
     avatar: PlaceHolderImages.find(p => p.id === 'avatar-3')?.imageUrl ?? '',
   },
   {
     name: 'The Miller Family',
     role: 'Memorial Service',
-    quote: 'During a difficult time, the team at Evergreen was incredibly respectful and compassionate. They handled everything with such care, which allowed us to focus on family. We are so grateful.',
+    quote: 'During a difficult time, the team at Savie Royal Kitchen was incredibly respectful and compassionate. They handled everything with such care, which allowed us to focus on family. We are so grateful.',
     avatar: PlaceHolderImages.find(p => p.id === 'avatar-2')?.imageUrl ?? '',
   },
 ];

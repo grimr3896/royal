@@ -36,7 +36,7 @@ export default function AboutPage() {
               Rooted in Family, Grown with Passion
             </h2>
             <p className="mt-4 text-lg text-muted-foreground">
-              Evergreen Events was founded over two decades ago with a simple mission: to bring people together over unforgettable meals. What started in a small family kitchen has blossomed into one of the region's most trusted catering companies, serving everything from joyous weddings to solemn memorials.
+              Savie Royal Kitchen was founded over two decades ago with a simple mission: to bring people together over unforgettable meals. What started in a small family kitchen has blossomed into one of the region's most trusted catering companies, serving everything from joyous weddings to solemn memorials.
             </p>
             <p className="mt-4 text-lg text-muted-foreground">
               Our founder, guided by generations of family recipes and a passion for hospitality, built this company on the core values of quality, reliability, and respect. Today, we continue that legacy, treating every event as if it were for our own family.
