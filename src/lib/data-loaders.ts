@@ -1,57 +1,52 @@
 'use server';
 
 import { cache } from 'react';
-import { collection, getDocs, orderBy, query } from 'firebase/firestore';
-import { db } from '@/firebase/server';
-import type { Service, Package, GalleryImage } from '@/lib/types';
-import { serviceCategories as staticServiceCategories } from '@/lib/data';
+import type { Service, Package, GalleryImage, Booking } from '@/lib/types';
+import { readFile } from 'fs/promises';
+import path from 'path';
+
+// --- Data paths ---
+const DATA_DIR = path.join(process.cwd(), 'src', 'data');
+const SERVICES_PATH = path.join(DATA_DIR, 'services.json');
+const PACKAGES_PATH = path.join(DATA_DIR, 'packages.json');
+const GALLERY_PATH = path.join(DATA_DIR, 'gallery.json');
+const BOOKINGS_PATH = path.join(DATA_DIR, 'bookings.json');
+
+// --- Helper function to read local JSON data ---
+async function readLocalData(filePath: string): Promise<any[]> {
+    try {
+        const fileContent = await readFile(filePath, 'utf-8');
+        return JSON.parse(fileContent);
+    } catch (error) {
+        if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+            // If the file doesn't exist, create the directory and an empty file.
+            await require('fs/promises').mkdir(path.dirname(filePath), { recursive: true });
+            await require('fs/promises').writeFile(filePath, '[]', 'utf-8');
+            return [];
+        }
+        console.error(`Error reading local data from ${filePath}:`, error);
+        return [];
+    }
+}
+
 
 export const getServices = cache(async (): Promise<Service[]> => {
-    if (!db) return staticServiceCategories.flatMap(c => c.services.map(s => ({...s, category: c.title, id: s.title.toLowerCase().replace(/ /g, '-')})));
-    
-    try {
-        const servicesCollection = collection(db, 'services');
-        const serviceSnapshot = await getDocs(query(servicesCollection));
-        const services = serviceSnapshot.docs.map(doc => ({
-            id: doc.id,
-            ...doc.data()
-        } as Service));
-        return services;
-    } catch (error) {
-        console.error("Error fetching services from Firestore: ", error);
-        // Fallback to static data if Firestore fails
-        return staticServiceCategories.flatMap(c => c.services.map(s => ({...s, category: c.title, id: s.title.toLowerCase().replace(/ /g, '-')})));
-    }
+    return await readLocalData(SERVICES_PATH) as Service[];
 });
 
 export const getPackages = cache(async (): Promise<Package[]> => {
-    if (!db) return [];
-     try {
-        const packagesCollection = collection(db, 'packages');
-        const packageSnapshot = await getDocs(query(packagesCollection));
-        const packages = packageSnapshot.docs.map(doc => ({
-            id: doc.id,
-            ...doc.data()
-        } as Package));
-        return packages;
-    } catch (error) {
-        console.error("Error fetching packages from Firestore: ", error);
-        return [];
-    }
+    return await readLocalData(PACKAGES_PATH) as Package[];
 });
 
 export const getGalleryImages = cache(async (): Promise<GalleryImage[]> => {
-    if (!db) return [];
-    try {
-        const galleryImagesCollection = collection(db, 'galleryImages');
-        const gallerySnapshot = await getDocs(query(galleryImagesCollection));
-        const images = gallerySnapshot.docs.map(doc => ({
-            id: doc.id,
-            ...doc.data()
-        } as GalleryImage));
-        return images;
-    } catch (error) {
-        console.error("Error fetching gallery images from Firestore: ", error);
-        return [];
-    }
+    return await readLocalData(GALLERY_PATH) as GalleryImage[];
+});
+
+export const getBookings = cache(async (): Promise<Booking[]> => {
+    const bookings = await readLocalData(BOOKINGS_PATH) as any[];
+    return bookings.map(b => ({
+        ...b,
+        eventDate: new Date(b.eventDate),
+        createdAt: new Date(b.createdAt),
+    })).sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
 });

@@ -1,5 +1,4 @@
 import type { LucideIcon } from 'lucide-react';
-import type { Timestamp } from 'firebase/firestore';
 
 export type NavItem = {
   title: string;
@@ -10,22 +9,22 @@ export type NavItem = {
 export type ServiceCategory = {
   title: string;
   description: string;
-  services: Service[];
+  services: Omit<Service, 'id' | 'category'>[];
 };
 
 export type Service = {
-  id: string; // Document ID from Firestore
+  id: string; 
   title: string;
   description: string;
   eventTypes: string;
-  category: string; // e.g., "Catering Services"
-  icon?: LucideIcon; // Icon will be mapped client-side based on title/category
+  category: string;
+  icon?: LucideIcon; 
   imageUrl?: string;
   imageHint?: string;
 };
 
 export type Package = {
-  id: string; // Document ID from Firestore
+  id: string;
   title: string;
   description: string;
   features: string[];
@@ -41,7 +40,7 @@ export type Testimonial = {
 };
 
 export type GalleryImage = {
-  id: string; // Firestore document ID
+  id: string;
   imageUrl: string;
   imageHint: string;
 };
@@ -54,7 +53,8 @@ export type Booking = {
   eventDate: Date;
   location: string;
   guestCount: number;
-  services: string[];
+  services?: string[];
+  specialRequests?: string;
   status: 'Pending' | 'Confirmed' | 'Completed';
-  createdAt: Timestamp;
+  createdAt: Date;
 };

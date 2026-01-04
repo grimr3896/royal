@@ -3,11 +3,45 @@
 import { z } from 'zod';
 import { Resend } from 'resend';
 import { format } from 'date-fns';
-import { addDoc, collection, doc, serverTimestamp, updateDoc, deleteDoc } from 'firebase/firestore';
-import { db } from '@/firebase/server';
 import { revalidatePath } from 'next/cache';
-import { writeFile } from 'fs/promises';
+import { writeFile, readFile } from 'fs/promises';
 import path from 'path';
+import { serviceCategories as staticServiceCategories } from '@/lib/data';
+import type { Service, Package, GalleryImage, Booking } from './types';
+
+
+// --- Data paths ---
+const DATA_DIR = path.join(process.cwd(), 'src', 'data');
+const SERVICES_PATH = path.join(DATA_DIR, 'services.json');
+const PACKAGES_PATH = path.join(DATA_DIR, 'packages.json');
+const GALLERY_PATH = path.join(DATA_DIR, 'gallery.json');
+const BOOKINGS_PATH = path.join(DATA_DIR, 'bookings.json');
+
+// --- Helper Functions to Read/Write JSON ---
+async function readData(filePath: string) {
+    try {
+        const fileContent = await readFile(filePath, 'utf-8');
+        return JSON.parse(fileContent);
+    } catch (error) {
+        if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+            await require('fs/promises').mkdir(DATA_DIR, { recursive: true });
+            await writeData(filePath, []);
+            return [];
+        }
+        console.error(`Error reading data from ${filePath}:`, error);
+        throw error;
+    }
+}
+
+async function writeData(filePath: string, data: any) {
+    try {
+        await writeFile(filePath, JSON.stringify(data, null, 2), 'utf-8');
+    } catch (error) {
+        console.error(`Error writing data to ${filePath}:`, error);
+        throw error;
+    }
+}
+
 
 // Booking schemas and actions
 const bookingSchema = z.object({
@@ -29,7 +63,7 @@ export type FormState = {
   };
 };
 
-const ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'grimr3896@gmail.com';
+const ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'admin@example.com';
 const FROM_EMAIL = process.env.FROM_EMAIL || 'Savie Royal Kitchen <noreply@yourdomain.com>';
 
 export async function requestQuote(
@@ -59,23 +93,22 @@ export async function requestQuote(
 
   const data = parsed.data;
 
-  if (db) {
-    try {
-      await addDoc(collection(db, 'bookings'), {
+  try {
+    const bookings = await readData(BOOKINGS_PATH);
+    const newBooking: Omit<Booking, 'id'> = {
         ...data,
         eventDate: new Date(data.eventDate),
         status: 'Pending',
-        createdAt: serverTimestamp(),
-      });
-    } catch (error) {
-      console.error('Firestore write failed:', error);
-      return {
-        message: 'There was an error saving your request. Please try again later.',
-        success: false,
-      };
-    }
-  } else {
-    console.warn('Database not configured. Skipping Firestore write.');
+        createdAt: new Date(),
+    };
+    bookings.push({ ...newBooking, id: `${Date.now()}` });
+    await writeData(BOOKINGS_PATH, bookings);
+  } catch (error) {
+    console.error('Local booking write failed:', error);
+    return {
+      message: 'There was an error saving your request. Please try again later.',
+      success: false,
+    };
   }
   
   if (process.env.RESEND_API_KEY) {
@@ -123,6 +156,7 @@ export async function requestQuote(
     console.warn('RESEND_API_KEY is not set. Skipping email sending.');
   }
 
+  revalidatePath('/admin/dashboard');
   return {
     message: 'Thank you for your request! We will contact you shortly with a detailed quote.',
     success: true,
@@ -130,14 +164,17 @@ export async function requestQuote(
 }
 
 export async function updateBookingStatus(bookingId: string, status: 'Pending' | 'Confirmed' | 'Completed') {
-    if (!db) {
-        console.error('Database not configured. Cannot update booking status.');
-        return { success: false, message: 'Database not configured.' };
-    }
-
-    const bookingRef = doc(db, 'bookings', bookingId);
     try {
-        await updateDoc(bookingRef, { status: status });
+        const bookings = await readData(BOOKINGS_PATH);
+        const bookingIndex = bookings.findIndex((b: Booking) => b.id === bookingId);
+
+        if (bookingIndex === -1) {
+            return { success: false, message: 'Booking not found.' };
+        }
+
+        bookings[bookingIndex].status = status;
+        await writeData(BOOKINGS_PATH, bookings);
+
         revalidatePath('/admin/dashboard');
         return { success: true, message: `Booking status updated to ${status}.` };
     } catch (error) {
@@ -149,21 +186,31 @@ export async function updateBookingStatus(bookingId: string, status: 'Pending' |
 
 // CMS Actions
 
+async function getFilePath(collectionName: string) {
+    switch (collectionName) {
+        case 'services': return SERVICES_PATH;
+        case 'packages': return PACKAGES_PATH;
+        case 'galleryImages': return GALLERY_PATH;
+        default: throw new Error('Invalid collection name');
+    }
+}
+
 export async function deleteCmsItem(collectionName: string, docId: string) {
-    if (!db) {
-        return { success: false, message: 'Database not configured.' };
-    }
+    const filePath = await getFilePath(collectionName);
+    
     try {
-        await deleteDoc(doc(db, collectionName, docId));
-        revalidatePath('/admin/dashboard');
-        revalidatePath('/services');
-        revalidatePath('/packages');
-        revalidatePath('/gallery');
-        return { success: true, message: 'Item deleted successfully.' };
+        const items = await readData(filePath);
+        const updatedItems = items.filter((item: any) => item.id !== docId);
+        await writeData(filePath, updatedItems);
     } catch (error) {
-        console.error(`Error deleting item from ${collectionName}:`, error);
-        return { success: false, message: 'Failed to delete item.' };
+        return { success: false, message: 'Failed to delete item from local file.' };
     }
+
+    revalidatePath('/admin/dashboard');
+    revalidatePath('/services');
+    revalidatePath('/packages');
+    revalidatePath('/gallery');
+    return { success: true, message: 'Item deleted successfully.' };
 }
 
 const serviceSchema = z.object({
@@ -176,22 +223,37 @@ const serviceSchema = z.object({
 });
 
 export async function addService(prevState: any, formData: FormData) {
-    if (!db) return { message: 'Database not configured.' };
-    
     const parsed = serviceSchema.safeParse(Object.fromEntries(formData.entries()));
 
     if (!parsed.success) {
         return { message: 'Invalid form data.' };
     }
 
+    const newService = {
+        ...parsed.data,
+        id: `${Date.now()}` // Simple unique ID
+    };
+    
     try {
-        await addDoc(collection(db, 'services'), parsed.data);
-        revalidatePath('/admin/dashboard');
-        revalidatePath('/services');
-        return { message: 'Service added successfully.' };
-    } catch (e) {
-        return { message: 'Failed to add service.' };
+        const services = await readData(SERVICES_PATH);
+        
+        // Find matching static category to get description
+        const staticCategory = staticServiceCategories.find(sc => sc.title === newService.category);
+
+        const serviceToSave: Service = {
+            ...newService,
+            description: newService.description,
+        };
+
+        services.push(serviceToSave);
+        await writeData(SERVICES_PATH, services);
+    } catch (error) {
+        return { message: 'Failed to add service to local file.' };
     }
+
+    revalidatePath('/admin/dashboard');
+    revalidatePath('/services');
+    return { message: 'Service added successfully.' };
 }
 
 const packageSchema = z.object({
@@ -203,8 +265,6 @@ const packageSchema = z.object({
 });
 
 export async function addPackage(prevState: any, formData: FormData) {
-    if (!db) return { message: 'Database not configured.' };
-    
     const parsed = packageSchema.safeParse(Object.fromEntries(formData.entries()));
 
     if (!parsed.success) {
@@ -212,15 +272,25 @@ export async function addPackage(prevState: any, formData: FormData) {
         return { message: 'Invalid form data.' };
     }
 
+    const newPackage: Omit<Package, 'id'> = parsed.data;
+
+    const packageToSave = {
+        ...newPackage,
+        id: `${Date.now()}`
+    };
+
     try {
-        await addDoc(collection(db, 'packages'), parsed.data);
-        revalidatePath('/admin/dashboard');
-        revalidatePath('/packages');
-        revalidatePath('/services');
-        return { message: 'Package added successfully.' };
-    } catch (e) {
-        return { message: 'Failed to add package.' };
+        const packages = await readData(PACKAGES_PATH);
+        packages.push(packageToSave);
+        await writeData(PACKAGES_PATH, packages);
+    } catch (error) {
+        return { message: 'Failed to add package to local file.' };
     }
+
+    revalidatePath('/admin/dashboard');
+    revalidatePath('/packages');
+    revalidatePath('/services');
+    return { message: 'Package added successfully.' };
 }
 
 const galleryImageSchema = z.object({
@@ -233,8 +303,6 @@ const galleryImageSchema = z.object({
 });
 
 export async function addGalleryImage(prevState: any, formData: FormData): Promise<{ message: string }> {
-    if (!db) return { message: 'Database not configured.' };
-
     const rawData = {
         imageUrl: formData.get('imageUrl'),
         imageFile: formData.get('imageFile'),
@@ -251,11 +319,13 @@ export async function addGalleryImage(prevState: any, formData: FormData): Promi
     const imageFile = parsed.data.imageFile;
 
     if (imageFile && imageFile.size > 0) {
+        const publicDir = path.join(process.cwd(), 'public', 'uploads');
         const buffer = Buffer.from(await imageFile.arrayBuffer());
-        const filename = `${Date.now()}-${imageFile.name}`;
-        const imagePath = path.join(process.cwd(), 'public', 'uploads', filename);
+        const filename = `${Date.now()}-${imageFile.name.replace(/\s/g, '_')}`;
+        const imagePath = path.join(publicDir, filename);
 
         try {
+            await require('fs/promises').mkdir(publicDir, { recursive: true });
             await writeFile(imagePath, buffer);
             finalImageUrl = `/uploads/${filename}`;
         } catch (e) {
@@ -268,16 +338,21 @@ export async function addGalleryImage(prevState: any, formData: FormData): Promi
         return { message: 'Image URL is missing.' };
     }
 
+    const newImage: GalleryImage = {
+        imageUrl: finalImageUrl,
+        imageHint: parsed.data.imageHint,
+        id: `${Date.now()}`
+    };
+
     try {
-        await addDoc(collection(db, 'galleryImages'), {
-            imageUrl: finalImageUrl,
-            imageHint: parsed.data.imageHint
-        });
-        revalidatePath('/admin/dashboard');
-        revalidatePath('/gallery');
-        return { message: 'Image added successfully.' };
-    } catch (e) {
-        console.error('Failed to add image to Firestore:', e);
-        return { message: 'Failed to add image.' };
+        const images = await readData(GALLERY_PATH);
+        images.push(newImage);
+        await writeData(GALLERY_PATH, images);
+    } catch (error) {
+        return { message: 'Failed to add image to local file.' };
     }
+    
+    revalidatePath('/admin/dashboard');
+    revalidatePath('/gallery');
+    return { message: 'Image added successfully.' };
 }
