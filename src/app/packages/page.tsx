@@ -29,14 +29,16 @@ export default function PackagesPage() {
           {packages.map((pkg, index) => (
             <Card key={index} className="flex flex-col bg-background">
               <CardHeader>
-                <div className="relative w-full h-48 mb-4">
-                  <Image
-                    src={pkg.imageUrl}
-                    alt={pkg.title}
-                    fill
-                    className="rounded-t-lg object-cover"
-                  />
-                </div>
+                {pkg.imageUrl && (
+                  <div className="relative w-full h-48 mb-4">
+                    <Image
+                      src={pkg.imageUrl}
+                      alt={pkg.title}
+                      fill
+                      className="rounded-t-lg object-cover"
+                    />
+                  </div>
+                )}
                 <CardTitle className="font-headline text-2xl">{pkg.title}</CardTitle>
                 <CardDescription>{pkg.description}</CardDescription>
               </CardHeader>
