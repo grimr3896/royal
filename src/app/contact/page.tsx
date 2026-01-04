@@ -2,6 +2,12 @@
 import { Mail, MapPin, Phone } from 'lucide-react';
 import Image from 'next/image';
 
+const WhatsAppIcon = (props: React.SVGProps<SVGSVGElement>) => (
+    <svg viewBox="0 0 32 32" fill="currentColor" {...props}>
+        <path d="M16 2a14 14 0 1 0 14 14A14 14 0 0 0 16 2Zm7.5 20.4a2.5 2.5 0 0 1-1.3.8 5.7 5.7 0 0 1-2.9.4 9.4 9.4 0 0 1-5.1-1.7 10.3 10.3 0 0 1-3.6-4.5 9.2 9.2 0 0 1-.9-5.1 6.5 6.5 0 0 1 2.2-4.9 3.1 3.1 0 0 1 2.3-1 2 2 0 0 1 1.6.8l.5.9a1.6 1.6 0 0 1-.1 1.6l-.9 1.4a.5.5 0 0 0 0 .8l2.2 2.6a5.5 5.5 0 0 0 2.8 2.3.5.5 0 0 0 .8-.1l.9-1.2a1.6 1.6 0 0 1 1.7-.3l1.1.5a2.5 2.5 0 0 1 1.5 2.2Z"/>
+    </svg>
+)
+
 export default function ContactPage() {
   return (
     <div className="bg-background">
@@ -31,6 +37,10 @@ export default function ContactPage() {
                 <li className="flex items-center gap-3">
                   <Mail className="w-6 h-6 text-accent" />
                   <a href="mailto:contact@savie.com" className="hover:text-primary">contact@savie.com</a>
+                </li>
+                <li className="flex items-center gap-3">
+                  <WhatsAppIcon className="w-6 h-6 text-accent" />
+                  <a href="https://wa.me/0718469682" target="_blank" rel="noopener noreferrer" className="hover:text-primary">Chat on WhatsApp</a>
                 </li>
               </ul>
             </div>

@@ -41,7 +41,7 @@ export function Footer() {
                 <li>Sunday: By Appointment</li>
             </ul>
              <div className="flex items-center space-x-3">
-              <a href="#" className="text-muted-foreground hover:text-primary">
+              <a href="https://wa.me/0718469682" target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-primary">
                 <WhatsAppIcon className="w-6 h-6" />
                 <span className="sr-only">WhatsApp</span>
               </a>
