@@ -45,6 +45,7 @@ export type Booking = {
   id: string;
   name: string;
   email: string;
+  phone: string;
   eventDate: Timestamp; // Changed from Date to Timestamp
   location: string;
   guestCount: number;

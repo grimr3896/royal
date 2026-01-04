@@ -163,6 +163,7 @@ export default function AdminDashboardPage() {
                         <TableCell>
                         <div>{booking.name}</div>
                         <div className="text-sm text-muted-foreground">{booking.email}</div>
+                        <div className="text-sm text-muted-foreground">{booking.phone}</div>
                         </TableCell>
                         <TableCell>{format(booking.eventDate, 'PPP')}</TableCell>
                         <TableCell>{booking.guestCount}</TableCell>

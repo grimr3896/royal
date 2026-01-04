@@ -39,6 +39,7 @@ const allServices = serviceCategories.flatMap(category =>
 const bookingSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters.'),
   email: z.string().email('Invalid email address.'),
+  phone: z.string().min(10, 'Please enter a valid phone number.'),
   eventDate: z.date({
     required_error: 'An event date is required.',
   }),
@@ -67,6 +68,7 @@ export function BookingForm() {
     defaultValues: {
       name: '',
       email: '',
+      phone: '',
       location: '',
       guestCount: 50,
       services: [],
@@ -135,6 +137,20 @@ export function BookingForm() {
                     )}
                 />
                 </div>
+                
+                 <FormField
+                    control={form.control}
+                    name="phone"
+                    render={({ field }) => (
+                    <FormItem>
+                        <FormLabel>Phone Number</FormLabel>
+                        <FormControl>
+                        <Input placeholder="0712 345 678" {...field} />
+                        </FormControl>
+                        <FormMessage>{state.errors?.phone}</FormMessage>
+                    </FormItem>
+                    )}
+                />
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                 <FormField

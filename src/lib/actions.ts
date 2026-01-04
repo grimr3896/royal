@@ -10,6 +10,7 @@ import { revalidatePath } from 'next/cache';
 const bookingSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters.'),
   email: z.string().email('Invalid email address.'),
+  phone: z.string().min(10, 'Please enter a valid phone number.'),
   eventDate: z.string().min(1, 'Please select a date.'),
   location: z.string().min(3, 'Location is required.'),
   guestCount: z.coerce.number().min(1, 'Guest count must be at least 1.'),
@@ -35,6 +36,7 @@ export async function requestQuote(
   const rawFormData = {
     name: formData.get('name'),
     email: formData.get('email'),
+    phone: formData.get('phone'),
     eventDate: formData.get('eventDate'),
     location: formData.get('location'),
     guestCount: formData.get('guestCount'),
@@ -104,6 +106,7 @@ export async function requestQuote(
               <h1>New Quote Request</h1>
               <p><strong>Name:</strong> ${data.name}</p>
               <p><strong>Email:</strong> ${data.email}</p>
+              <p><strong>Phone:</strong> ${data.phone}</p>
               <hr/>
               <p><strong>Event Date:</strong> ${formattedDate}</p>
               <p><strong>Location:</strong> ${data.location}</p>
