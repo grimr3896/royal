@@ -3,6 +3,8 @@
 import { z } from 'zod';
 import { Resend } from 'resend';
 import { format } from 'date-fns';
+import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
+import { db } from '@/firebase/server';
 
 const bookingSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters.'),
@@ -22,10 +24,8 @@ export type FormState = {
   };
 };
 
-
 const ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'grimr3896@gmail.com';
 const FROM_EMAIL = process.env.FROM_EMAIL || 'Evergreen Events <noreply@yourdomain.com>';
-
 
 export async function requestQuote(
   prevState: FormState,
@@ -52,14 +52,25 @@ export async function requestQuote(
   }
 
   const data = parsed.data;
-  const formattedDate = format(new Date(data.eventDate), 'PPP');
 
-  console.log('New Booking Request:', data);
+  try {
+    // Save to Firestore
+    await addDoc(collection(db, 'bookings'), {
+      ...data,
+      eventDate: new Date(data.eventDate),
+      status: 'Pending',
+      createdAt: serverTimestamp(),
+    });
+  } catch (error) {
+    console.error('Firestore write failed:', error);
+    return {
+      message: 'There was an error saving your request. Please try again later.',
+      success: false,
+    };
+  }
   
   if (!process.env.RESEND_API_KEY) {
     console.error('RESEND_API_KEY is not set. Skipping email sending.');
-    // Return success to the user, but log the error for the developer.
-    // In a real app, you might want to handle this differently.
     return {
       message: 'Thank you for your request! We will contact you shortly with a detailed quote.',
       success: true,
@@ -68,6 +79,7 @@ export async function requestQuote(
 
   try {
     const resend = new Resend(process.env.RESEND_API_KEY);
+    const formattedDate = format(new Date(data.eventDate), 'PPP');
 
     // 1. Send confirmation email to the client
     await resend.emails.send({
@@ -105,10 +117,8 @@ export async function requestQuote(
 
   } catch (error) {
     console.error('Email sending failed:', error);
-    return {
-        message: 'There was an error submitting your request. Please try again later.',
-        success: false,
-    }
+    // Don't block the user, as the data is already saved.
+    // Log the error for the developer to investigate.
   }
 
   return {

@@ -1,4 +1,5 @@
 import type { LucideIcon } from 'lucide-react';
+import type { Timestamp } from 'firebase/firestore';
 
 export type NavItem = {
   title: string;
@@ -44,9 +45,10 @@ export type Booking = {
   id: string;
   name: string;
   email: string;
-  eventDate: Date;
+  eventDate: Timestamp; // Changed from Date to Timestamp
   location: string;
   guestCount: number;
   services: string[];
   status: 'Pending' | 'Confirmed' | 'Completed';
+  createdAt: Timestamp;
 };
