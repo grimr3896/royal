@@ -8,7 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useLocalStorage } from "@/hooks/use-local-storage";
 import type { Service, GalleryImage } from "@/lib/types";
 import Image from "next/image";
-import { Trash2, UploadCloud, File } from "lucide-react";
+import { Trash2, UploadCloud, File, Edit, X } from "lucide-react";
 import { useForm, SubmitHandler } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -22,7 +22,7 @@ const serviceSchema = z.object({
   title: z.string().min(3, "Title is required."),
   description: z.string().min(10, "Description is required."),
   icon: z.string().min(1, "Icon name is required."),
-  image: z.any().refine(fileList => fileList.length > 0, "Image is required."),
+  image: z.any().optional(),
 });
 
 const gallerySchema = z.object({
@@ -48,6 +48,7 @@ export default function SiteManagerPage() {
     const [services, setServices] = useLocalStorage<Omit<Service, 'id'>[]>('services', []);
     const [galleryImages, setGalleryImages] = useLocalStorage<Omit<GalleryImage, 'id'|'imageHint'>&{caption: string}[]>('galleryImages', []);
     const [selectedFileName, setSelectedFileName] = useState<string | null>(null);
+    const [editingServiceIndex, setEditingServiceIndex] = useState<number | null>(null);
 
     const {
         register: registerN8n,
@@ -59,6 +60,7 @@ export default function SiteManagerPage() {
         register: registerService,
         handleSubmit: handleSubmitService,
         reset: resetServiceForm,
+        setValue: setServiceValue,
         formState: { errors: serviceErrors }
     } = useForm<ServiceFormInputs>({ resolver: zodResolver(serviceSchema) });
     
@@ -78,17 +80,41 @@ export default function SiteManagerPage() {
     };
 
     const onServiceSubmit: SubmitHandler<ServiceFormInputs> = async data => {
-        const imageBase64 = await toBase64(data.image[0]);
-        const newService = { 
-            title: data.title,
-            description: data.description,
-            icon: data.icon, // This will be a string, needs mapping to component
-            imageUrl: imageBase64,
-            // properties not in form
-            eventTypes: 'Managed via Portal',
-            category: 'Managed via Portal',
-         };
-        setServices([...services, newService]);
+        let imageBase64 = null;
+        if (data.image && data.image.length > 0) {
+            imageBase64 = await toBase64(data.image[0]);
+        }
+
+        if (editingServiceIndex !== null) {
+            // Update existing service
+            const updatedServices = [...services];
+            const existingService = updatedServices[editingServiceIndex];
+            updatedServices[editingServiceIndex] = {
+                ...existingService,
+                title: data.title,
+                description: data.description,
+                icon: data.icon,
+                imageUrl: imageBase64 ?? existingService.imageUrl, // Keep old image if new one isn't uploaded
+            };
+            setServices(updatedServices);
+            setEditingServiceIndex(null);
+        } else {
+            // Add new service
+            if (!imageBase64) {
+                alert("An image is required to add a new service.");
+                return;
+            }
+            const newService = { 
+                title: data.title,
+                description: data.description,
+                icon: data.icon,
+                imageUrl: imageBase64,
+                eventTypes: 'Managed via Portal',
+                category: 'Managed via Portal',
+            };
+            setServices([...services, newService]);
+        }
+        
         resetServiceForm();
     };
     
@@ -113,6 +139,20 @@ export default function SiteManagerPage() {
         if (confirm('Are you sure you want to remove this image?')) {
             setGalleryImages(galleryImages.filter((_, i) => i !== index));
         }
+    };
+
+    const handleEditService = (index: number) => {
+        setEditingServiceIndex(index);
+        const service = services[index];
+        setServiceValue('title', service.title);
+        setServiceValue('description', service.description);
+        setServiceValue('icon', service.icon as string);
+        // Note: image is not pre-filled for simplicity
+    };
+    
+    const cancelEdit = () => {
+        setEditingServiceIndex(null);
+        resetServiceForm();
     };
 
 
@@ -154,8 +194,12 @@ export default function SiteManagerPage() {
                 {/* Service Catalog Management */}
                 <Card className="bg-white border-peach-200 shadow-md">
                     <CardHeader>
-                        <CardTitle className="font-headline text-2xl text-gold-600">Service Catalog</CardTitle>
-                        <CardDescription>Add, view, and remove business offerings.</CardDescription>
+                        <CardTitle className="font-headline text-2xl text-gold-600">
+                            {editingServiceIndex !== null ? 'Edit Service' : 'Service Catalog'}
+                        </CardTitle>
+                        <CardDescription>
+                            {editingServiceIndex !== null ? 'Update the details for this service.' : 'Add, view, and remove business offerings.'}
+                        </CardDescription>
                     </CardHeader>
                     <CardContent>
                         <form onSubmit={handleSubmitService(onServiceSubmit)} className="space-y-4 mb-8">
@@ -177,11 +221,21 @@ export default function SiteManagerPage() {
                                 {serviceErrors.description && <p className="text-sm text-red-600">{serviceErrors.description.message}</p>}
                             </div>
                             <div className="space-y-2">
-                                <Label htmlFor="service-image">Service Image</Label>
+                                <Label htmlFor="service-image">Service Image {editingServiceIndex !== null && '(Optional: to replace existing)'}</Label>
                                 <Input id="service-image" type="file" accept="image/*" {...registerService("image")} />
                                 {serviceErrors.image && <p className="text-sm text-red-600">{(serviceErrors.image as any).message}</p>}
                             </div>
-                            <Button type="submit" className="bg-gold-500 hover:bg-gold-600 text-white">Add Service</Button>
+                            <div className="flex gap-2">
+                                <Button type="submit" className="bg-gold-500 hover:bg-gold-600 text-white">
+                                    {editingServiceIndex !== null ? 'Update Service' : 'Add Service'}
+                                </Button>
+                                {editingServiceIndex !== null && (
+                                    <Button type="button" variant="outline" onClick={cancelEdit}>
+                                        <X className="h-4 w-4 mr-2" />
+                                        Cancel
+                                    </Button>
+                                )}
+                            </div>
                         </form>
                          <h4 className="font-headline text-lg mb-4 border-t border-peach-200 pt-6">Live Registry</h4>
                         <div className="space-y-3 max-h-60 overflow-y-auto pr-2">
@@ -191,9 +245,14 @@ export default function SiteManagerPage() {
                                        <Image src={service.imageUrl as string} alt={service.title} width={40} height={40} className="rounded-md object-cover" />
                                        <span className="font-medium">{service.title}</span>
                                    </div>
-                                   <Button variant="ghost" size="icon" onClick={() => deleteService(index)}>
-                                       <Trash2 className="h-4 w-4 text-red-500"/>
-                                   </Button>
+                                   <div className="flex gap-2">
+                                       <Button variant="ghost" size="icon" onClick={() => handleEditService(index)}>
+                                           <Edit className="h-4 w-4 text-blue-500"/>
+                                       </Button>
+                                       <Button variant="ghost" size="icon" onClick={() => deleteService(index)}>
+                                           <Trash2 className="h-4 w-4 text-red-500"/>
+                                       </Button>
+                                   </div>
                                </div>
                            ))}
                         </div>
@@ -217,7 +276,7 @@ export default function SiteManagerPage() {
                                 {galleryErrors.caption && <p className="text-sm text-red-600">{galleryErrors.caption.message}</p>}
                             </div>
                             <div className="space-y-2">
-                                <Label htmlFor="gallery-image">Upload Image</Label>
+                                <Label htmlFor="gallery-image-upload">Upload Image</Label>
                                 <div className="flex items-center justify-center w-full">
                                     <label htmlFor="gallery-image-upload" className="flex flex-col items-center justify-center w-full h-32 border-2 border-peach-300 border-dashed rounded-lg cursor-pointer bg-peach-50 hover:bg-peach-100 relative">
                                         <div className="flex flex-col items-center justify-center pt-5 pb-6">
@@ -227,22 +286,21 @@ export default function SiteManagerPage() {
                                         <Input 
                                             id="gallery-image-upload" 
                                             type="file" 
-                                            className="opacity-0 absolute inset-0 w-full h-full cursor-pointer" 
+                                            className="opacity-0 absolute inset-0 w-full h-full cursor-pointer"
                                             accept="image/*" 
-                                            {...registerGallery("image")}
-                                            onChange={(e) => {
-                                                const file = e.target.files?.[0];
-                                                if(file) setSelectedFileName(file.name);
-                                                // We need to re-register the file for the form
-                                                registerGallery('image').onChange(e);
-                                            }}
+                                            {...registerGallery("image", {
+                                                onChange: (e) => {
+                                                    const file = e.target.files?.[0];
+                                                    if(file) setSelectedFileName(file.name);
+                                                }
+                                            })}
                                          />
                                     </label>
                                 </div>
-                                {galleryImageFile?.[0] && (
+                                {selectedFileName && (
                                     <div className="mt-2 flex items-center gap-2 text-sm text-gray-600">
                                         <File className="h-4 w-4" />
-                                        <span>{galleryImageFile[0].name}</span>
+                                        <span>{selectedFileName}</span>
                                     </div>
                                 )}
                                 {galleryErrors.image && <p className="text-sm text-red-600">{(galleryErrors.image as any).message}</p>}
@@ -270,3 +328,6 @@ export default function SiteManagerPage() {
       </div>
     </div>
   );
+}
+
+    
