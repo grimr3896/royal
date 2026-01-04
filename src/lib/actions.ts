@@ -6,6 +6,8 @@ import { format } from 'date-fns';
 import { addDoc, collection, doc, serverTimestamp, updateDoc, deleteDoc } from 'firebase/firestore';
 import { db } from '@/firebase/server';
 import { revalidatePath } from 'next/cache';
+import { writeFile } from 'fs/promises';
+import path from 'path';
 
 // Booking schemas and actions
 const bookingSchema = z.object({
@@ -222,26 +224,60 @@ export async function addPackage(prevState: any, formData: FormData) {
 }
 
 const galleryImageSchema = z.object({
-  imageUrl: z.string().url(),
+  imageUrl: z.string().url().optional().or(z.literal('')),
+  imageFile: z.instanceof(File).optional(),
   imageHint: z.string().min(2),
+}).refine(data => data.imageUrl || data.imageFile, {
+    message: "Either an image URL or an image file must be provided.",
+    path: ["imageUrl"],
 });
 
-export async function addGalleryImage(prevState: any, formData: FormData) {
+export async function addGalleryImage(prevState: any, formData: FormData): Promise<{ message: string }> {
     if (!db) return { message: 'Database not configured.' };
 
-    const parsed = galleryImageSchema.safeParse(Object.fromEntries(formData.entries()));
+    const rawData = {
+        imageUrl: formData.get('imageUrl'),
+        imageFile: formData.get('imageFile'),
+        imageHint: formData.get('imageHint')
+    };
+
+    const parsed = galleryImageSchema.safeParse(rawData);
 
     if (!parsed.success) {
-        return { message: 'Invalid form data.' };
+        return { message: parsed.error.flatten().fieldErrors.imageUrl?.[0] || 'Invalid form data.' };
+    }
+
+    let finalImageUrl = parsed.data.imageUrl;
+    const imageFile = parsed.data.imageFile;
+
+    if (imageFile && imageFile.size > 0) {
+        const buffer = Buffer.from(await imageFile.arrayBuffer());
+        const filename = `${Date.now()}-${imageFile.name}`;
+        const imagePath = path.join(process.cwd(), 'public', 'uploads', filename);
+
+        try {
+            await writeFile(imagePath, buffer);
+            finalImageUrl = `/uploads/${filename}`;
+        } catch (e) {
+            console.error('Failed to write file:', e);
+            return { message: 'Failed to upload image.' };
+        }
+    }
+    
+    if (!finalImageUrl) {
+        return { message: 'Image URL is missing.' };
     }
 
     try {
-        const docData = { ...parsed.data, id: `gallery-${Date.now()}` };
-        await addDoc(collection(db, 'galleryImages'), docData);
+        await addDoc(collection(db, 'galleryImages'), {
+            imageUrl: finalImageUrl,
+            imageHint: parsed.data.imageHint
+        });
         revalidatePath('/admin/dashboard');
         revalidatePath('/gallery');
         return { message: 'Image added successfully.' };
     } catch (e) {
+        console.error('Failed to add image to Firestore:', e);
         return { message: 'Failed to add image.' };
     }
 }

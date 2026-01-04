@@ -4,13 +4,14 @@ import type { GalleryImage } from "@/lib/types";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Trash2 } from "lucide-react";
-import { useActionState, useEffect, useRef } from 'react';
+import { useActionState, useEffect, useRef, useState } from 'react';
 import { useFormStatus } from 'react-dom';
 import { deleteCmsItem, addGalleryImage } from "@/lib/actions";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import Image from "next/image";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 
 function SubmitButton() {
     const { pending } = useFormStatus();
@@ -19,6 +20,7 @@ function SubmitButton() {
 
 export function GalleryCms({ images }: { images: GalleryImage[] }) {
     const { toast } = useToast();
+    const [uploadType, setUploadType] = useState<'url' | 'file'>('url');
 
     const handleDelete = async (id: string) => {
         if (confirm('Are you sure you want to delete this image?')) {
@@ -76,9 +78,31 @@ export function GalleryCms({ images }: { images: GalleryImage[] }) {
                     <CardContent>
                         <form ref={formRef} action={formAction} className="space-y-4">
                             <div className="space-y-2">
-                                <Label htmlFor="imageUrl">Image URL</Label>
-                                <Input id="imageUrl" name="imageUrl" placeholder="https://images.unsplash.com/..." required />
+                                <Label>Upload Type</Label>
+                                <RadioGroup defaultValue="url" onValueChange={(value: 'url' | 'file') => setUploadType(value)}>
+                                    <div className="flex items-center space-x-2">
+                                        <RadioGroupItem value="url" id="url" />
+                                        <Label htmlFor="url">From URL</Label>
+                                    </div>
+                                    <div className="flex items-center space-x-2">
+                                        <RadioGroupItem value="file" id="file" />
+                                        <Label htmlFor="file">From Storage</Label>
+                                    </div>
+                                </RadioGroup>
                             </div>
+
+                            {uploadType === 'url' ? (
+                                <div className="space-y-2">
+                                    <Label htmlFor="imageUrl">Image URL</Label>
+                                    <Input id="imageUrl" name="imageUrl" placeholder="https://images.unsplash.com/..." />
+                                </div>
+                            ) : (
+                                <div className="space-y-2">
+                                    <Label htmlFor="imageFile">Image File</Label>
+                                    <Input id="imageFile" name="imageFile" type="file" accept="image/*" />
+                                </div>
+                            )}
+
                             <div className="space-y-2">
                                 <Label htmlFor="imageHint">Image Hint</Label>
                                 <Input id="imageHint" name="imageHint" placeholder="e.g., catering food" required />
