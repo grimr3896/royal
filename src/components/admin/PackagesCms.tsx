@@ -5,7 +5,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { Trash2 } from "lucide-react";
-import { useFormState, useFormStatus } from 'react-dom';
+import { useActionState, useFormStatus } from 'react';
 import { deleteCmsItem, addPackage } from "@/lib/actions";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -29,7 +29,7 @@ export function PackagesCms({ packages }: { packages: Package[] }) {
         }
     };
     
-    const [formState, formAction] = useFormState(addPackage, { message: '' });
+    const [formState, formAction] = useActionState(addPackage, { message: '' });
     const formRef = useRef<HTMLFormElement>(null);
     
     useEffect(() => {

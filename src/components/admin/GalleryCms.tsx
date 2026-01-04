@@ -4,7 +4,7 @@ import type { GalleryImage } from "@/lib/types";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Trash2 } from "lucide-react";
-import { useFormState, useFormStatus } from 'react-dom';
+import { useActionState, useFormStatus } from 'react';
 import { deleteCmsItem, addGalleryImage } from "@/lib/actions";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -27,7 +27,7 @@ export function GalleryCms({ images }: { images: GalleryImage[] }) {
         }
     };
     
-    const [formState, formAction] = useFormState(addGalleryImage, { message: '' });
+    const [formState, formAction] = useActionState(addGalleryImage, { message: '' });
     const formRef = useRef<HTMLFormElement>(null);
     
     useEffect(() => {
