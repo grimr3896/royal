@@ -2,10 +2,12 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { packages } from '@/lib/data';
+import { getPackages } from '@/lib/data-loaders';
 import { Check } from 'lucide-react';
 
-export default function PackagesPage() {
+export default async function PackagesPage() {
+  const packages = await getPackages();
+
   return (
     <div className="bg-secondary">
       <div className="container mx-auto max-w-7xl py-16 px-4 sm:px-6 lg:py-24 lg:px-8">
@@ -20,11 +22,11 @@ export default function PackagesPage() {
 
         <div className="mt-16 grid grid-cols-1 lg:grid-cols-3 gap-8">
           {packages.map((pkg) => (
-            <Card key={pkg.title} className="flex flex-col bg-background">
+            <Card key={pkg.id} className="flex flex-col bg-background">
               <CardHeader>
                 <div className="relative w-full h-48 mb-4">
                   <Image
-                    src={pkg.image}
+                    src={pkg.imageUrl}
                     alt={pkg.title}
                     fill
                     className="rounded-t-lg object-cover"

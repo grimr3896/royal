@@ -2,10 +2,55 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
-import { serviceCategories, packages } from '@/lib/data';
-import { Check } from 'lucide-react';
+import { packages as staticPackages, serviceCategories as staticServiceCategories } from '@/lib/data';
+import { Check, Heart, Briefcase, PartyPopper, GlassWater, Cake, Users, UtensilsCrossed, Award, Tent, Flower, Lightbulb } from 'lucide-react';
+import type { Service } from '@/lib/types';
+import { getServices, getPackages } from '@/lib/data-loaders';
 
-export default function ServicesPage() {
+
+const iconMap = {
+  'Wedding Catering': Heart,
+  'Corporate Catering': Briefcase,
+  'Private Events': PartyPopper,
+  'Cocktail Receptions': GlassWater,
+  'Dessert & Cake Service': Cake,
+  'Professional Waiters & Servers': Users,
+  'Table Setup & Clearing': UtensilsCrossed,
+  'Event Coordination': Award,
+  'Tent & Marquee Setup': Tent,
+  'Table & Chair Décor': Flower,
+  'Floral & Theme Decoration': Flower,
+  'Lighting & Ambiance': Lightbulb,
+  'Funeral Catering': Heart, // Consider a more appropriate icon if available
+  'Buffet Management': UtensilsCrossed,
+};
+
+function getIcon(serviceTitle: string) {
+    return iconMap[serviceTitle as keyof typeof iconMap] || Check;
+}
+
+
+export default async function ServicesPage() {
+
+  const services = await getServices();
+  const packages = await getPackages();
+
+  const serviceCategories = services.reduce((acc, service) => {
+    let category = acc.find(c => c.title === service.category);
+    if (!category) {
+      const staticCategory = staticServiceCategories.find(sc => sc.title === service.category);
+      category = { 
+        title: service.category, 
+        description: staticCategory?.description || 'Serving your needs',
+        services: [] 
+      };
+      acc.push(category);
+    }
+    category.services.push(service);
+    return acc;
+  }, [] as { title: string; description: string; services: Service[] }[]);
+
+
   return (
     <div className="bg-background">
       <div className="container mx-auto max-w-7xl py-16 px-4 sm:px-6 lg:py-24 lg:px-8">
@@ -26,46 +71,47 @@ export default function ServicesPage() {
                 <p className="mt-2 text-lg text-muted-foreground">{category.description}</p>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                {category.services.map((service) => (
-                  <Card key={service.title} className="flex flex-col">
-                    <CardHeader>
-                      {service.image && (
-                          <div className="relative w-full h-40 mb-4">
-                              <Image 
-                                  src={service.image} 
-                                  alt={service.title} 
-                                  fill 
-                                  className="rounded-t-lg object-cover"
-                                  data-ai-hint={service.imageHint}
-                                />
-                          </div>
-                      )}
-                      <div className="flex items-start gap-4">
-                        {service.icon && (
-                          <div className="flex-shrink-0 mt-1">
-                            <service.icon className="h-6 w-6 text-accent" />
-                          </div>
+                {category.services.map((service) => {
+                  const Icon = getIcon(service.title);
+                  return (
+                    <Card key={service.id} className="flex flex-col">
+                      <CardHeader>
+                        {service.imageUrl && (
+                            <div className="relative w-full h-40 mb-4">
+                                <Image 
+                                    src={service.imageUrl} 
+                                    alt={service.title} 
+                                    fill 
+                                    className="rounded-t-lg object-cover"
+                                    data-ai-hint={service.imageHint}
+                                  />
+                            </div>
                         )}
-                        <CardTitle className="flex-grow">{service.title}</CardTitle>
+                        <div className="flex items-start gap-4">
+                          <div className="flex-shrink-0 mt-1">
+                            <Icon className="h-6 w-6 text-accent" />
+                          </div>
+                          <CardTitle className="flex-grow">{service.title}</CardTitle>
+                        </div>
+                      </CardHeader>
+                      <CardContent className="flex-grow space-y-4">
+                        <CardDescription>{service.description}</CardDescription>
+                        <div>
+                          <h4 className="font-semibold text-sm mb-2 flex items-center">
+                            <Check className="h-4 w-4 mr-2 text-green-600" />
+                            <span>Events Supported</span>
+                          </h4>
+                          <p className="text-sm text-muted-foreground">{service.eventTypes}</p>
+                        </div>
+                      </CardContent>
+                      <div className="p-6 pt-0">
+                        <Button asChild className="w-full">
+                          <Link href="/booking">Book This Service</Link>
+                        </Button>
                       </div>
-                    </CardHeader>
-                    <CardContent className="flex-grow space-y-4">
-                      <CardDescription>{service.description}</CardDescription>
-                      <div>
-                        <h4 className="font-semibold text-sm mb-2 flex items-center">
-                          <Check className="h-4 w-4 mr-2 text-green-600" />
-                          <span>Events Supported</span>
-                        </h4>
-                        <p className="text-sm text-muted-foreground">{service.eventTypes}</p>
-                      </div>
-                    </CardContent>
-                    <div className="p-6 pt-0">
-                      <Button asChild className="w-full">
-                        <Link href="/booking">Book This Service</Link>
-                      </Button>
-                    </div>
-                  </Card>
-                ))}
+                    </Card>
+                  )
+                })}
               </div>
             </div>
           ))}
@@ -83,11 +129,11 @@ export default function ServicesPage() {
 
           <div className="mt-16 grid grid-cols-1 lg:grid-cols-3 gap-8">
             {packages.map((pkg) => (
-              <Card key={pkg.title} className="flex flex-col bg-secondary">
+              <Card key={pkg.id} className="flex flex-col bg-secondary">
                 <CardHeader>
                   <div className="relative w-full h-48 mb-4">
                     <Image
-                      src={pkg.image}
+                      src={pkg.imageUrl}
                       alt={pkg.title}
                       fill
                       className="rounded-t-lg object-cover"

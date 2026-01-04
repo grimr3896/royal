@@ -1,7 +1,9 @@
 import Image from 'next/image';
-import { galleryImages } from '@/lib/data';
+import { getGalleryImages } from '@/lib/data-loaders';
 
-export default function GalleryPage() {
+export default async function GalleryPage() {
+  const galleryImages = await getGalleryImages();
+
   return (
     <div className="bg-background">
       <div className="container mx-auto max-w-7xl py-16 px-4 sm:px-6 lg:py-24 lg:px-8">

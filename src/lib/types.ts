@@ -14,20 +14,23 @@ export type ServiceCategory = {
 };
 
 export type Service = {
+  id: string; // Document ID from Firestore
   title: string;
   description: string;
   eventTypes: string;
-  icon?: LucideIcon;
-  image?: string;
+  category: string; // e.g., "Catering Services"
+  icon?: LucideIcon; // Icon will be mapped client-side based on title/category
+  imageUrl?: string;
   imageHint?: string;
 };
 
 export type Package = {
+  id: string; // Document ID from Firestore
   title: string;
   description: string;
   features: string[];
   guestCount: string;
-  image: string;
+  imageUrl: string;
 };
 
 export type Testimonial = {
@@ -38,7 +41,7 @@ export type Testimonial = {
 };
 
 export type GalleryImage = {
-  id: string;
+  id: string; // Firestore document ID
   imageUrl: string;
   imageHint: string;
 };
@@ -48,7 +51,7 @@ export type Booking = {
   name: string;
   email: string;
   phone: string;
-  eventDate: Timestamp; // Changed from Date to Timestamp
+  eventDate: Date;
   location: string;
   guestCount: number;
   services: string[];

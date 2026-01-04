@@ -3,10 +3,11 @@
 import { z } from 'zod';
 import { Resend } from 'resend';
 import { format } from 'date-fns';
-import { addDoc, collection, doc, serverTimestamp, updateDoc } from 'firebase/firestore';
+import { addDoc, collection, doc, serverTimestamp, updateDoc, deleteDoc } from 'firebase/firestore';
 import { db } from '@/firebase/server';
 import { revalidatePath } from 'next/cache';
 
+// Booking schemas and actions
 const bookingSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters.'),
   email: z.string().email('Invalid email address.'),
@@ -56,7 +57,6 @@ export async function requestQuote(
 
   const data = parsed.data;
 
-  // Save to Firestore if db is initialized
   if (db) {
     try {
       await addDoc(collection(db, 'bookings'), {
@@ -73,7 +73,7 @@ export async function requestQuote(
       };
     }
   } else {
-    console.log('Database not configured. Skipping Firestore write.');
+    console.warn('Database not configured. Skipping Firestore write.');
   }
   
   if (process.env.RESEND_API_KEY) {
@@ -81,7 +81,6 @@ export async function requestQuote(
         const resend = new Resend(process.env.RESEND_API_KEY);
         const formattedDate = format(new Date(data.eventDate), 'PPP');
 
-        // 1. Send confirmation email to the client
         await resend.emails.send({
           from: FROM_EMAIL,
           to: [data.email],
@@ -97,7 +96,6 @@ export async function requestQuote(
           `,
         });
 
-        // 2. Send notification email to the admin
         await resend.emails.send({
             from: FROM_EMAIL,
             to: [ADMIN_EMAIL],
@@ -118,8 +116,6 @@ export async function requestQuote(
 
       } catch (error) {
         console.error('Email sending failed:', error);
-        // Don't block the user, as the data is already saved.
-        // Log the error for the developer to investigate.
       }
   } else {
     console.warn('RESEND_API_KEY is not set. Skipping email sending.');
@@ -134,16 +130,118 @@ export async function requestQuote(
 export async function updateBookingStatus(bookingId: string, status: 'Pending' | 'Confirmed' | 'Completed') {
     if (!db) {
         console.error('Database not configured. Cannot update booking status.');
-        throw new Error('Database not configured.');
+        return { success: false, message: 'Database not configured.' };
     }
 
     const bookingRef = doc(db, 'bookings', bookingId);
     try {
         await updateDoc(bookingRef, { status: status });
-        revalidatePath('/admin/dashboard'); // This will trigger a data re-fetch on the client
+        revalidatePath('/admin/dashboard');
         return { success: true, message: `Booking status updated to ${status}.` };
     } catch (error) {
         console.error('Error updating booking status:', error);
         return { success: false, message: 'Failed to update booking status.' };
+    }
+}
+
+
+// CMS Actions
+
+export async function deleteCmsItem(collectionName: string, docId: string) {
+    if (!db) {
+        return { success: false, message: 'Database not configured.' };
+    }
+    try {
+        await deleteDoc(doc(db, collectionName, docId));
+        revalidatePath('/admin/dashboard');
+        revalidatePath('/services');
+        revalidatePath('/packages');
+        revalidatePath('/gallery');
+        return { success: true, message: 'Item deleted successfully.' };
+    } catch (error) {
+        console.error(`Error deleting item from ${collectionName}:`, error);
+        return { success: false, message: 'Failed to delete item.' };
+    }
+}
+
+const serviceSchema = z.object({
+  title: z.string().min(3),
+  description: z.string().min(10),
+  eventTypes: z.string().min(3),
+  category: z.string().min(3),
+  imageUrl: z.string().url(),
+  imageHint: z.string(),
+});
+
+export async function addService(prevState: any, formData: FormData) {
+    if (!db) return { message: 'Database not configured.' };
+    
+    const parsed = serviceSchema.safeParse(Object.fromEntries(formData.entries()));
+
+    if (!parsed.success) {
+        return { message: 'Invalid form data.' };
+    }
+
+    try {
+        await addDoc(collection(db, 'services'), parsed.data);
+        revalidatePath('/admin/dashboard');
+        revalidatePath('/services');
+        return { message: 'Service added successfully.' };
+    } catch (e) {
+        return { message: 'Failed to add service.' };
+    }
+}
+
+const packageSchema = z.object({
+  title: z.string().min(3),
+  description: z.string().min(10),
+  guestCount: z.string().min(3),
+  imageUrl: z.string().url(),
+  features: z.string().min(10).transform(val => val.split(',').map(s => s.trim())),
+});
+
+export async function addPackage(prevState: any, formData: FormData) {
+    if (!db) return { message: 'Database not configured.' };
+    
+    const parsed = packageSchema.safeParse(Object.fromEntries(formData.entries()));
+
+    if (!parsed.success) {
+        console.log(parsed.error);
+        return { message: 'Invalid form data.' };
+    }
+
+    try {
+        await addDoc(collection(db, 'packages'), parsed.data);
+        revalidatePath('/admin/dashboard');
+        revalidatePath('/packages');
+        revalidatePath('/services');
+        return { message: 'Package added successfully.' };
+    } catch (e) {
+        return { message: 'Failed to add package.' };
+    }
+}
+
+const galleryImageSchema = z.object({
+  imageUrl: z.string().url(),
+  imageHint: z.string().min(2),
+});
+
+export async function addGalleryImage(prevState: any, formData: FormData) {
+    if (!db) return { message: 'Database not configured.' };
+
+    const parsed = galleryImageSchema.safeParse(Object.fromEntries(formData.entries()));
+
+    if (!parsed.success) {
+        return { message: 'Invalid form data.' };
+    }
+
+    try {
+        const docData = { ...parsed.data, id: `gallery-${Date.now()}` };
+        await addDoc(collection(db, 'galleryImages'), docData);
+        revalidatePath('/admin/dashboard');
+        revalidatePath('/gallery');
+        return { message: 'Image added successfully.' };
+    } catch (e) {
+        return { message: 'Failed to add image.' };
     }
 }
