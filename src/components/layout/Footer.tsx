@@ -11,27 +11,12 @@ export function Footer() {
   return (
     <footer className="bg-secondary text-secondary-foreground">
       <div className="container mx-auto max-w-7xl py-12 px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
           <div className="space-y-4">
             <h3 className="text-xl font-headline font-bold">Savie Royal Kitchen</h3>
             <p className="text-muted-foreground">
               Exceptional catering and event services for life’s most important moments.
             </p>
-          </div>
-          <div className="space-y-4">
-            <h3 className="text-lg font-headline font-semibold">Contact Us</h3>
-            <ul className="space-y-2 text-muted-foreground">
-              <li className="flex items-center gap-2">
-                <Phone className="w-4 h-4 text-accent" />
-                <a href="tel:0718469682" className="hover:text-primary">0718469682</a>
-                 <span className="text-muted-foreground">/</span>
-                <a href="tel:0711665382" className="hover:text-primary">0711665382</a>
-              </li>
-              <li className="flex items-center gap-2">
-                <Mail className="w-4 h-4 text-accent" />
-                <a href="mailto:contact@savie.com" className="hover:text-primary">contact@savie.com</a>
-              </li>
-            </ul>
           </div>
           <div className="space-y-4">
             <h3 className="text-lg font-headline font-semibold">Business Hours</h3>
