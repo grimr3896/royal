@@ -12,7 +12,7 @@ import { Trash2, UploadCloud, File, Edit, X } from "lucide-react";
 import { useForm, SubmitHandler } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 const n8nSchema = z.object({
   webhookUrl: z.string().url({ message: "Please enter a valid n8n webhook URL." }),
@@ -49,6 +49,11 @@ export default function SiteManagerPage() {
     const [galleryImages, setGalleryImages] = useLocalStorage<Omit<GalleryImage, 'id'|'imageHint'>&{caption: string}[]>('galleryImages', []);
     const [selectedFileName, setSelectedFileName] = useState<string | null>(null);
     const [editingServiceIndex, setEditingServiceIndex] = useState<number | null>(null);
+    const [isClient, setIsClient] = useState(false);
+
+    useEffect(() => {
+        setIsClient(true);
+    }, []);
 
     const {
         register: registerN8n,
@@ -239,7 +244,7 @@ export default function SiteManagerPage() {
                         </form>
                          <h4 className="font-headline text-lg mb-4 border-t border-peach-200 pt-6">Live Registry</h4>
                         <div className="space-y-3 max-h-60 overflow-y-auto pr-2">
-                           {services.map((service, index) => (
+                           {isClient && services.map((service, index) => (
                                <div key={index} className="flex items-center justify-between p-3 bg-peach-50 rounded-lg">
                                    <div className="flex items-center gap-3">
                                        <Image src={service.imageUrl as string} alt={service.title} width={40} height={40} className="rounded-md object-cover" />
@@ -309,7 +314,7 @@ export default function SiteManagerPage() {
                         </form>
                         <h4 className="font-headline text-lg mb-4 border-t border-peach-200 pt-6">Current Portfolio</h4>
                         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 max-h-96 overflow-y-auto pr-2">
-                             {galleryImages.map((image, index) => (
+                             {isClient && galleryImages.map((image, index) => (
                                 <div key={index} className="relative group aspect-square">
                                    <Image src={image.imageUrl} alt={image.caption} fill className="object-cover rounded-lg"/>
                                    <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center p-2">
@@ -329,5 +334,3 @@ export default function SiteManagerPage() {
     </div>
   );
 }
-
-    
