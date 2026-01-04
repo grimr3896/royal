@@ -243,7 +243,7 @@ export default function SiteManagerPage() {
                             </div>
                         </form>
                          <h4 className="font-headline text-lg mb-4 border-t border-peach-200 pt-6">Live Registry</h4>
-                        <div className="space-y-3 max-h-60 overflow-y-auto pr-2">
+                        <div className="space-y-3 pr-2">
                            {isClient && services.map((service, index) => (
                                <div key={index} className="flex items-center justify-between p-3 bg-peach-50 rounded-lg">
                                    <div className="flex items-center gap-3">
