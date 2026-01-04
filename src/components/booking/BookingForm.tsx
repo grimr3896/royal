@@ -114,14 +114,6 @@ export function BookingForm() {
                 ref={formRef}
                 action={formAction}
                 className="space-y-8"
-                onSubmit={form.handleSubmit(() => {
-                    const formData = new FormData(formRef.current!);
-                    const eventDate = form.getValues('eventDate');
-                    if (eventDate) {
-                        formData.set('eventDate', format(eventDate, 'yyyy-MM-dd'));
-                    }
-                    formAction(formData);
-                })}
             >
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                 <FormField
@@ -183,6 +175,7 @@ export function BookingForm() {
                     render={({ field }) => (
                     <FormItem className="flex flex-col">
                         <FormLabel>Event Date</FormLabel>
+                        <Input type="hidden" name="eventDate" value={field.value ? format(field.value, 'yyyy-MM-dd') : ''} />
                         <Popover>
                         <PopoverTrigger asChild>
                             <FormControl>
@@ -272,6 +265,7 @@ export function BookingForm() {
                                     >
                                     <FormControl>
                                         <Checkbox
+                                        name="services"
                                         value={item.id}
                                         checked={field.value?.includes(item.id)}
                                         onCheckedChange={(checked) => {
