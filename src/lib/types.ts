@@ -18,7 +18,7 @@ export type Service = {
   description: string;
   eventTypes: string;
   category: string;
-  icon?: LucideIcon; 
+  icon?: LucideIcon | string; 
   imageUrl?: string;
   imageHint?: string;
 };

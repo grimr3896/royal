@@ -1,54 +1,69 @@
+'use client';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { packages as staticPackages, serviceCategories as staticServiceCategories } from '@/lib/data';
-import { Check, Heart, Briefcase, PartyPopper, GlassWater, Cake, Users, UtensilsCrossed, Award, Tent, Flower, Lightbulb } from 'lucide-react';
-import type { Service } from '@/lib/types';
-import { getServices, getPackages } from '@/lib/data-loaders';
-
+import * as LucideIcons from 'lucide-react';
+import type { Service, Package } from '@/lib/types';
+import { useLocalStorage } from '@/hooks/use-local-storage';
 
 const iconMap = {
-  'Wedding Catering': Heart,
-  'Corporate Catering': Briefcase,
-  'Private Events': PartyPopper,
-  'Cocktail Receptions': GlassWater,
-  'Dessert & Cake Service': Cake,
-  'Professional Waiters & Servers': Users,
-  'Table Setup & Clearing': UtensilsCrossed,
-  'Event Coordination': Award,
-  'Tent & Marquee Setup': Tent,
-  'Table & Chair Décor': Flower,
-  'Floral & Theme Decoration': Flower,
-  'Lighting & Ambiance': Lightbulb,
-  'Funeral Catering': Heart, // Consider a more appropriate icon if available
-  'Buffet Management': UtensilsCrossed,
+  'Heart': LucideIcons.Heart,
+  'Briefcase': LucideIcons.Briefcase,
+  'PartyPopper': LucideIcons.PartyPopper,
+  'GlassWater': LucideIcons.GlassWater,
+  'Cake': LucideIcons.Cake,
+  'Users': LucideIcons.Users,
+  'UtensilsCrossed': LucideIcons.UtensilsCrossed,
+  'Award': LucideIcons.Award,
+  'Tent': LucideIcons.Tent,
+  'Flower': LucideIcons.Flower,
+  'Lightbulb': LucideIcons.Lightbulb,
+  'Check': LucideIcons.Check,
 };
 
-function getIcon(serviceTitle: string) {
-    return iconMap[serviceTitle as keyof typeof iconMap] || Check;
+function getIcon(service: Omit<Service, 'id'>) {
+    const iconName = service.icon as string | undefined;
+    if (iconName && iconName in iconMap) {
+        return iconMap[iconName as keyof typeof iconMap];
+    }
+    // Fallback logic from original component
+    const titleMap = {
+        'Wedding Catering': LucideIcons.Heart,
+        'Corporate Catering': LucideIcons.Briefcase,
+        'Private Events': LucideIcons.PartyPopper,
+        'Cocktail Receptions': LucideIcons.GlassWater,
+        'Dessert & Cake Service': LucideIcons.Cake,
+        'Professional Waiters & Servers': LucideIcons.Users,
+        'Table Setup & Clearing': LucideIcons.UtensilsCrossed,
+        'Event Coordination': LucideIcons.Award,
+        'Tent & Marquee Setup': LucideIcons.Tent,
+        'Table & Chair Décor': LucideIcons.Flower,
+        'Floral & Theme Decoration': LucideIcons.Flower,
+        'Lighting & Ambiance': LucideIcons.Lightbulb,
+        'Funeral Catering': LucideIcons.Heart,
+        'Buffet Management': LucideIcons.UtensilsCrossed,
+    };
+    return titleMap[service.title as keyof typeof titleMap] || LucideIcons.Check;
 }
 
+export default function ServicesPage() {
 
-export default async function ServicesPage() {
-
-  const services = await getServices();
-  const packages = await getPackages();
-
-  const serviceCategories = services.reduce((acc, service) => {
-    let category = acc.find(c => c.title === service.category);
-    if (!category) {
-      const staticCategory = staticServiceCategories.find(sc => sc.title === service.category);
-      category = { 
-        title: service.category, 
-        description: staticCategory?.description || 'Serving your needs',
-        services: [] 
-      };
-      acc.push(category);
+  const [services] = useLocalStorage<Omit<Service, 'id'>[]>('services', []);
+  const [packages] = useLocalStorage<Omit<Package, 'id'>[]>('packages', staticPackages);
+  
+  const serviceCategories = staticServiceCategories.reduce((acc, category) => {
+    let categoryServices: Omit<Service, 'id'>[] = category.services;
+    
+    // If services are managed in localStorage, we use them for the main catering category
+    if(category.title === 'Catering Services' && services.length > 0) {
+        categoryServices = services;
     }
-    category.services.push(service);
+
+    acc.push({ ...category, services: categoryServices });
     return acc;
-  }, [] as { title: string; description: string; services: Service[] }[]);
+  }, [] as (typeof staticServiceCategories));
 
 
   return (
@@ -71,15 +86,16 @@ export default async function ServicesPage() {
                 <p className="mt-2 text-lg text-muted-foreground">{category.description}</p>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                {category.services.map((service) => {
-                  const Icon = getIcon(service.title);
+                {category.services.map((service, index) => {
+                  const Icon = getIcon(service);
+                  const imageUrl = service.imageUrl ?? (service as any).image; // compatibility
                   return (
-                    <Card key={service.id} className="flex flex-col">
+                    <Card key={index} className="flex flex-col">
                       <CardHeader>
-                        {service.imageUrl && (
+                        {imageUrl && (
                             <div className="relative w-full h-40 mb-4">
                                 <Image 
-                                    src={service.imageUrl} 
+                                    src={imageUrl} 
                                     alt={service.title} 
                                     fill 
                                     className="rounded-t-lg object-cover"
@@ -96,13 +112,15 @@ export default async function ServicesPage() {
                       </CardHeader>
                       <CardContent className="flex-grow space-y-4">
                         <CardDescription>{service.description}</CardDescription>
-                        <div>
-                          <h4 className="font-semibold text-sm mb-2 flex items-center">
-                            <Check className="h-4 w-4 mr-2 text-green-600" />
-                            <span>Events Supported</span>
-                          </h4>
-                          <p className="text-sm text-muted-foreground">{service.eventTypes}</p>
-                        </div>
+                         {service.eventTypes && (
+                            <div>
+                            <h4 className="font-semibold text-sm mb-2 flex items-center">
+                                <LucideIcons.Check className="h-4 w-4 mr-2 text-green-600" />
+                                <span>Events Supported</span>
+                            </h4>
+                            <p className="text-sm text-muted-foreground">{service.eventTypes}</p>
+                            </div>
+                         )}
                       </CardContent>
                       <div className="p-6 pt-0">
                         <Button asChild className="w-full">
@@ -128,12 +146,12 @@ export default async function ServicesPage() {
           </div>
 
           <div className="mt-16 grid grid-cols-1 lg:grid-cols-3 gap-8">
-            {packages.map((pkg) => (
-              <Card key={pkg.id} className="flex flex-col bg-secondary">
+            {packages.map((pkg, index) => (
+              <Card key={index} className="flex flex-col bg-secondary">
                 <CardHeader>
                   <div className="relative w-full h-48 mb-4">
                     <Image
-                      src={pkg.imageUrl}
+                      src={pkg.imageUrl ?? (pkg as any).image}
                       alt={pkg.title}
                       fill
                       className="rounded-t-lg object-cover"
@@ -145,9 +163,9 @@ export default async function ServicesPage() {
                 <CardContent className="flex-grow">
                   <p className="font-semibold text-sm text-muted-foreground mb-4">{pkg.guestCount}</p>
                   <ul className="space-y-3">
-                    {pkg.features.map((feature) => (
-                      <li key={feature} className="flex items-start">
-                        <Check className="h-5 w-5 text-green-600 mr-3 flex-shrink-0 mt-0.5" />
+                    {pkg.features.map((feature, fIndex) => (
+                      <li key={fIndex} className="flex items-start">
+                        <LucideIcons.Check className="h-5 w-5 text-green-600 mr-3 flex-shrink-0 mt-0.5" />
                         <span className="text-muted-foreground">{feature}</span>
                       </li>
                     ))}
@@ -166,7 +184,7 @@ export default async function ServicesPage() {
               <h3 className="text-2xl font-headline font-bold">Need a Custom Package?</h3>
               <p className="mt-2 text-lg text-muted-foreground">We are happy to create a bespoke package tailored to your exact needs.</p>
               <Button asChild className="mt-6" size="lg">
-                  <Link href="/booking">Contact Us</Link>
+                  <Link href="/contact">Contact Us</Link>
               </Button>
           </div>
         </div>

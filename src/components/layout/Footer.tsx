@@ -1,5 +1,10 @@
+'use client';
 import { Mail, MapPin, Phone } from 'lucide-react';
 import Link from 'next/link';
+import { Input } from '../ui/input';
+import { Label } from '../ui/label';
+import { usePortal } from '@/context/PortalContext';
+import { PinDialog } from './PinDialog';
 
 const WhatsAppIcon = (props: React.SVGProps<SVGSVGElement>) => (
     <svg viewBox="0 0 32 32" fill="currentColor" {...props}>
@@ -7,11 +12,22 @@ const WhatsAppIcon = (props: React.SVGProps<SVGSVGElement>) => (
     </svg>
 )
 
+const SECRET_SEQUENCE = "739482615904";
+
 export function Footer() {
+  const { setPinModalOpen } = usePortal();
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.value === SECRET_SEQUENCE) {
+        e.target.value = '';
+        setPinModalOpen(true);
+    }
+  }
+
   return (
     <footer className="bg-secondary text-secondary-foreground">
       <div className="container mx-auto max-w-7xl py-12 px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           <div className="space-y-4">
             <h3 className="text-xl font-headline font-bold">Savie Royal Kitchen</h3>
             <p className="text-muted-foreground">
@@ -32,11 +48,16 @@ export function Footer() {
               </a>
             </div>
           </div>
+          <div className="space-y-4">
+            <Label htmlFor="newsletter" className="text-lg font-headline font-semibold">Newsletter Signup</Label>
+            <Input id="newsletter" name="newsletter" onChange={handleInputChange} placeholder="Enter your email... or a secret code." />
+          </div>
         </div>
         <div className="mt-12 border-t border-border pt-8 text-center">
           <p className="text-muted-foreground">&copy; {new Date().getFullYear()} Savie Royal Kitchen. All Rights Reserved.</p>
         </div>
       </div>
+      <PinDialog />
     </footer>
   );
 }

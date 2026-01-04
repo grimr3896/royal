@@ -1,15 +1,12 @@
 'use server';
 
 import { cache } from 'react';
-import type { Service, Package, GalleryImage, Booking } from '@/lib/types';
+import type { Booking } from '@/lib/types';
 import { readFile } from 'fs/promises';
 import path from 'path';
 
 // --- Data paths ---
 const DATA_DIR = path.join(process.cwd(), 'src', 'data');
-const SERVICES_PATH = path.join(DATA_DIR, 'services.json');
-const PACKAGES_PATH = path.join(DATA_DIR, 'packages.json');
-const GALLERY_PATH = path.join(DATA_DIR, 'gallery.json');
 const BOOKINGS_PATH = path.join(DATA_DIR, 'bookings.json');
 
 // --- Helper function to read local JSON data ---
@@ -29,19 +26,7 @@ async function readLocalData(filePath: string): Promise<any[]> {
     }
 }
 
-
-export const getServices = cache(async (): Promise<Service[]> => {
-    return await readLocalData(SERVICES_PATH) as Service[];
-});
-
-export const getPackages = cache(async (): Promise<Package[]> => {
-    return await readLocalData(PACKAGES_PATH) as Package[];
-});
-
-export const getGalleryImages = cache(async (): Promise<GalleryImage[]> => {
-    return await readLocalData(GALLERY_PATH) as GalleryImage[];
-});
-
+// Bookings are the only data still loaded on the server for the time being.
 export const getBookings = cache(async (): Promise<Booking[]> => {
     const bookings = await readLocalData(BOOKINGS_PATH) as any[];
     return bookings.map(b => ({

@@ -28,6 +28,7 @@ import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 import { serviceCategories } from '@/lib/data';
 import { requestQuote, type FormState } from '@/lib/actions';
+import { useLocalStorage }from '@/hooks/use-local-storage';
 
 const allServices = serviceCategories.flatMap(category =>
   category.services.map(service => ({
@@ -62,6 +63,7 @@ export function BookingForm() {
   const formRef = useRef<HTMLFormElement>(null);
   const initialState: FormState = { message: '', success: false };
   const [state, formAction] = useActionState(requestQuote, initialState);
+  const [webhookUrl] = useLocalStorage('n8nWebhookUrl', '');
 
   const form = useForm<z.infer<typeof bookingSchema>>({
     resolver: zodResolver(bookingSchema),
@@ -109,6 +111,7 @@ export function BookingForm() {
                 action={formAction}
                 className="space-y-8"
             >
+                <input type="hidden" name="n8nWebhookUrl" value={webhookUrl} />
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                 <FormField
                     control={form.control}

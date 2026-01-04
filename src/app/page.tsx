@@ -1,14 +1,25 @@
+'use client';
+
 import Image from 'next/image';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
-import { serviceCategories, testimonials } from '@/lib/data';
+import { serviceCategories as staticServiceCategories, testimonials } from '@/lib/data';
 import { ArrowRight, CheckCircle } from 'lucide-react';
+import { useLocalStorage } from '@/hooks/use-local-storage';
+import type { Service } from '@/lib/types';
+
 
 export default function Home() {
   const heroImage = PlaceHolderImages.find(p => p.id === 'hero-main');
+  const [services] = useLocalStorage<Omit<Service, 'id'>[]>('services', []);
+  
+  const serviceCategories = staticServiceCategories.map(cat => ({
+      ...cat,
+      services: cat.title === 'Catering Services' && services.length > 0 ? services : cat.services
+  }));
 
   return (
     <div className="flex flex-col min-h-screen">
@@ -89,8 +100,8 @@ export default function Home() {
               </p>
             </div>
             <div className="mt-12 grid grid-cols-1 md:grid-cols-3 gap-8">
-              {serviceCategories.map((category) => (
-                <Card key={category.title} className="flex flex-col">
+              {serviceCategories.slice(0,3).map((category, index) => (
+                <Card key={index} className="flex flex-col">
                   <CardHeader>
                     <CardTitle>{category.title}</CardTitle>
                   </CardHeader>

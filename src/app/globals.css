@@ -4,19 +4,19 @@
 
 @layer base {
   :root {
-    --background: 34 56% 96%; /* Cream */
+    --background: 0 0% 100%; /* White */
     --foreground: 20 14% 4%;
 
-    --card: 34 56% 96%;
+    --card: 0 0% 100%;
     --card-foreground: 20 14% 4%;
 
-    --popover: 34 56% 96%;
+    --popover: 0 0% 100%;
     --popover-foreground: 20 14% 4%;
 
     --primary: 345 100% 25%; /* Burgundy */
     --primary-foreground: 35 100% 98%;
-
-    --secondary: 35 25% 90%;
+    
+    --secondary: 39 100% 96%; /* Peach */
     --secondary-foreground: 20 14% 4%;
 
     --muted: 35 25% 92%;
@@ -42,19 +42,19 @@
   }
   .dark {
     --background: 20 14% 4%;
-    --foreground: 34 56% 96%;
+    --foreground: 0 0% 100%;
 
     --card: 20 14% 4%;
-    --card-foreground: 34 56% 96%;
+    --card-foreground: 0 0% 100%;
 
     --popover: 20 14% 4%;
-    --popover-foreground: 34 56% 96%;
+    --popover-foreground: 0 0% 100%;
 
     --primary: 345 80% 75%;
     --primary-foreground: 345 100% 15%;
 
-    --secondary: 24 10% 10%;
-    --secondary-foreground: 34 56% 96%;
+    --secondary: 39 30% 15%;
+    --secondary-foreground: 0 0% 100%;
 
     --muted: 24 10% 10%;
     --muted-foreground: 0 0% 63.9%;

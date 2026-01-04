@@ -1,49 +1,248 @@
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { getServices, getPackages, getGalleryImages, getBookings } from "@/lib/data-loaders"
-import { ServicesCms } from "@/components/admin/ServicesCms";
-import { PackagesCms } from "@/components/admin/PackagesCms";
-import { GalleryCms } from "@/components/admin/GalleryCms";
-import { BookingsCms } from "@/components/admin/BookingsCms";
+'use client';
 
-export default async function AdminDashboardPage() {
-  const services = await getServices();
-  const packages = await getPackages();
-  const galleryImages = await getGalleryImages();
-  const bookings = await getBookings();
-  
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { useLocalStorage } from "@/hooks/use-local-storage";
+import type { Service, GalleryImage } from "@/lib/types";
+import Image from "next/image";
+import { Trash2, UploadCloud } from "lucide-react";
+import { useForm, SubmitHandler } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import * as z from "zod";
+
+const n8nSchema = z.object({
+  webhookUrl: z.string().url({ message: "Please enter a valid n8n webhook URL." }),
+});
+
+const serviceSchema = z.object({
+  title: z.string().min(3, "Title is required."),
+  description: z.string().min(10, "Description is required."),
+  icon: z.string().min(1, "Icon name is required."),
+  image: z.any().refine(fileList => fileList.length > 0, "Image is required."),
+});
+
+const gallerySchema = z.object({
+    caption: z.string().min(3, "Caption is required."),
+    image: z.any().refine(fileList => fileList.length > 0, "Image is required."),
+});
+
+type N8nFormInputs = z.infer<typeof n8nSchema>;
+type ServiceFormInputs = z.infer<typeof serviceSchema>;
+type GalleryFormInputs = z.infer<typeof gallerySchema>;
+
+// Helper for image to base64
+const toBase64 = (file: File): Promise<string> => new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.readAsDataURL(file);
+    reader.onload = () => resolve(reader.result as string);
+    reader.onerror = error => reject(error);
+});
+
+
+export default function SiteManagerPage() {
+    const [webhookUrl, setWebhookUrl] = useLocalStorage('n8nWebhookUrl', '');
+    const [services, setServices] = useLocalStorage<Omit<Service, 'id'>[]>('services', []);
+    const [galleryImages, setGalleryImages] = useLocalStorage<Omit<GalleryImage, 'id'|'imageHint'>&{caption: string}[]>('galleryImages', []);
+
+    const {
+        register: registerN8n,
+        handleSubmit: handleSubmitN8n,
+        formState: { errors: n8nErrors }
+    } = useForm<N8nFormInputs>({ resolver: zodResolver(n8nSchema), defaultValues: { webhookUrl } });
+
+    const {
+        register: registerService,
+        handleSubmit: handleSubmitService,
+        reset: resetServiceForm,
+        formState: { errors: serviceErrors }
+    } = useForm<ServiceFormInputs>({ resolver: zodResolver(serviceSchema) });
+    
+    const {
+        register: registerGallery,
+        handleSubmit: handleSubmitGallery,
+        reset: resetGalleryForm,
+        formState: { errors: galleryErrors }
+    } = useForm<GalleryFormInputs>({ resolver: zodResolver(gallerySchema) });
+
+
+    const onN8nSubmit: SubmitHandler<N8nFormInputs> = data => {
+        setWebhookUrl(data.webhookUrl);
+        alert('n8n Webhook URL saved!');
+    };
+
+    const onServiceSubmit: SubmitHandler<ServiceFormInputs> = async data => {
+        const imageBase64 = await toBase64(data.image[0]);
+        const newService = { 
+            title: data.title,
+            description: data.description,
+            icon: data.icon, // This will be a string, needs mapping to component
+            imageUrl: imageBase64,
+            // properties not in form
+            eventTypes: 'Managed via Portal',
+            category: 'Managed via Portal',
+         };
+        setServices([...services, newService]);
+        resetServiceForm();
+    };
+    
+    const onGallerySubmit: SubmitHandler<GalleryFormInputs> = async data => {
+        const imageBase64 = await toBase64(data.image[0]);
+        const newImage = { 
+            caption: data.caption,
+            imageUrl: imageBase64,
+         };
+        setGalleryImages([...galleryImages, newImage]);
+        resetGalleryForm();
+    };
+
+    const deleteService = (index: number) => {
+        if (confirm('Are you sure you want to remove this service?')) {
+            setServices(services.filter((_, i) => i !== index));
+        }
+    };
+    
+    const deleteGalleryImage = (index: number) => {
+        if (confirm('Are you sure you want to remove this image?')) {
+            setGalleryImages(galleryImages.filter((_, i) => i !== index));
+        }
+    };
+
+
   return (
-    <div className="bg-background">
+    <div className="bg-white text-gray-800">
       <div className="container mx-auto max-w-7xl py-16 px-4 sm:px-6 lg:py-24 lg:px-8">
-        <div className="text-center">
-          <h1 className="text-4xl font-headline font-extrabold tracking-tight sm:text-5xl lg:text-6xl text-primary">
-            Admin Dashboard
+        <div className="text-center mb-16">
+          <h1 className="text-4xl font-headline font-extrabold tracking-tight sm:text-5xl lg:text-6xl" style={{color: '#800020'}}>
+            Site Manager Portal
           </h1>
-          <p className="mt-4 max-w-2xl mx-auto text-xl text-muted-foreground">
-            Manage your website content and bookings.
+          <p className="mt-4 max-w-2xl mx-auto text-xl text-gray-500">
+            Control your digital storefront. Changes are saved directly to your browser.
           </p>
         </div>
 
-        <div className="mt-16">
-          <Tabs defaultValue="bookings">
-            <TabsList className="grid w-full grid-cols-4">
-              <TabsTrigger value="bookings">Bookings</TabsTrigger>
-              <TabsTrigger value="services">Services</TabsTrigger>
-              <TabsTrigger value="packages">Packages</TabsTrigger>
-              <TabsTrigger value="gallery">Gallery</TabsTrigger>
-            </TabsList>
-             <TabsContent value="bookings">
-                <BookingsCms bookings={bookings} />
-            </TabsContent>
-            <TabsContent value="services">
-                <ServicesCms services={services} galleryImages={galleryImages} />
-            </TabsContent>
-            <TabsContent value="packages">
-                <PackagesCms packages={packages} galleryImages={galleryImages} />
-            </TabsContent>
-            <TabsContent value="gallery">
-                <GalleryCms images={galleryImages} />
-            </TabsContent>
-          </Tabs>
+        {/* --- Main Grid --- */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
+            
+            {/* Left Column */}
+            <div className="space-y-12">
+                {/* n8n Automation Bridge */}
+                <Card className="bg-white border-peach-200 shadow-md">
+                    <CardHeader>
+                        <CardTitle className="font-headline text-2xl text-gold-600">n8n Automation Bridge</CardTitle>
+                        <CardDescription>Connect to your AI automation backend.</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <form onSubmit={handleSubmitN8n(onN8nSubmit)} className="space-y-4">
+                            <div className="space-y-2">
+                                <Label htmlFor="webhookUrl" className="text-gray-700">Webhook URL</Label>
+                                <Input id="webhookUrl" {...registerN8n("webhookUrl")} placeholder="https://your.n8n.instance/webhook/..." className="border-gray-300 focus:ring-gold-500" />
+                                {n8nErrors.webhookUrl && <p className="text-sm text-red-600">{n8nErrors.webhookUrl.message}</p>}
+                            </div>
+                            <Button type="submit" className="bg-gold-500 hover:bg-gold-600 text-white">Save Settings</Button>
+                        </form>
+                    </CardContent>
+                </Card>
+
+                {/* Service Catalog Management */}
+                <Card className="bg-white border-peach-200 shadow-md">
+                    <CardHeader>
+                        <CardTitle className="font-headline text-2xl text-gold-600">Service Catalog</CardTitle>
+                        <CardDescription>Add, view, and remove business offerings.</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <form onSubmit={handleSubmitService(onServiceSubmit)} className="space-y-4 mb-8">
+                           <div className="grid grid-cols-2 gap-4">
+                                <div className="space-y-2">
+                                    <Label htmlFor="service-title">Service Title</Label>
+                                    <Input id="service-title" {...registerService("title")} placeholder="e.g., Wedding Catering" />
+                                    {serviceErrors.title && <p className="text-sm text-red-600">{serviceErrors.title.message}</p>}
+                                </div>
+                                <div className="space-y-2">
+                                    <Label htmlFor="service-icon">Lucide Icon Name</Label>
+                                    <Input id="service-icon" {...registerService("icon")} placeholder="e.g., Heart" />
+                                    {serviceErrors.icon && <p className="text-sm text-red-600">{serviceErrors.icon.message}</p>}
+                                </div>
+                           </div>
+                            <div className="space-y-2">
+                                <Label htmlFor="service-description">Description</Label>
+                                <Textarea id="service-description" {...registerService("description")} placeholder="Describe the service..." />
+                                {serviceErrors.description && <p className="text-sm text-red-600">{serviceErrors.description.message}</p>}
+                            </div>
+                            <div className="space-y-2">
+                                <Label htmlFor="service-image">Service Image</Label>
+                                <Input id="service-image" type="file" accept="image/*" {...registerService("image")} />
+                                {serviceErrors.image && <p className="text-sm text-red-600">{(serviceErrors.image as any).message}</p>}
+                            </div>
+                            <Button type="submit" className="bg-gold-500 hover:bg-gold-600 text-white">Add Service</Button>
+                        </form>
+                         <h4 className="font-headline text-lg mb-4 border-t border-peach-200 pt-6">Live Registry</h4>
+                        <div className="space-y-3 max-h-60 overflow-y-auto pr-2">
+                           {services.map((service, index) => (
+                               <div key={index} className="flex items-center justify-between p-3 bg-peach-50 rounded-lg">
+                                   <div className="flex items-center gap-3">
+                                       <Image src={service.imageUrl as string} alt={service.title} width={40} height={40} className="rounded-md object-cover" />
+                                       <span className="font-medium">{service.title}</span>
+                                   </div>
+                                   <Button variant="ghost" size="icon" onClick={() => deleteService(index)}>
+                                       <Trash2 className="h-4 w-4 text-red-500"/>
+                                   </Button>
+                               </div>
+                           ))}
+                        </div>
+                    </CardContent>
+                </Card>
+            </div>
+
+            {/* Right Column */}
+            <div className="space-y-12">
+                 {/* Visual Archive (Gallery) Manager */}
+                <Card className="bg-white border-peach-200 shadow-md">
+                    <CardHeader>
+                        <CardTitle className="font-headline text-2xl text-gold-600">Visual Archive</CardTitle>
+                        <CardDescription>Manage your event portfolio.</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <form onSubmit={handleSubmitGallery(onGallerySubmit)} className="space-y-4 mb-8">
+                             <div className="space-y-2">
+                                <Label htmlFor="gallery-caption">Image Caption</Label>
+                                <Input id="gallery-caption" {...registerGallery("caption")} placeholder="e.g., 'A beautiful summer wedding setup'" />
+                                {galleryErrors.caption && <p className="text-sm text-red-600">{galleryErrors.caption.message}</p>}
+                            </div>
+                            <div className="space-y-2">
+                                <Label htmlFor="gallery-image">Upload Image</Label>
+                                <div className="flex items-center justify-center w-full">
+                                    <label htmlFor="gallery-image-upload" className="flex flex-col items-center justify-center w-full h-32 border-2 border-peach-300 border-dashed rounded-lg cursor-pointer bg-peach-50 hover:bg-peach-100">
+                                        <div className="flex flex-col items-center justify-center pt-5 pb-6">
+                                            <UploadCloud className="w-8 h-8 mb-2 text-gold-500"/>
+                                            <p className="mb-2 text-sm text-gray-500"><span className="font-semibold">Click to upload</span></p>
+                                        </div>
+                                        <Input id="gallery-image-upload" type="file" className="hidden" accept="image/*" {...registerGallery("image")} />
+                                    </label>
+                                </div> 
+                                {galleryErrors.image && <p className="text-sm text-red-600">{(galleryErrors.image as any).message}</p>}
+                            </div>
+                            <Button type="submit" className="bg-gold-500 hover:bg-gold-600 text-white">Add to Archive</Button>
+                        </form>
+                        <h4 className="font-headline text-lg mb-4 border-t border-peach-200 pt-6">Current Portfolio</h4>
+                        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 max-h-96 overflow-y-auto pr-2">
+                             {galleryImages.map((image, index) => (
+                                <div key={index} className="relative group aspect-square">
+                                   <Image src={image.imageUrl} alt={image.caption} fill className="object-cover rounded-lg"/>
+                                   <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center p-2">
+                                        <p className="text-white text-xs text-center mb-2">{image.caption}</p>
+                                        <Button variant="destructive" size="icon" onClick={() => deleteGalleryImage(index)}>
+                                            <Trash2 className="h-4 w-4"/>
+                                        </Button>
+                                   </div>
+                                </div>
+                           ))}
+                        </div>
+                    </CardContent>
+                </Card>
+            </div>
         </div>
       </div>
     </div>

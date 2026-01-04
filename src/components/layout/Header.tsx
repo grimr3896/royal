@@ -8,19 +8,40 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetTr
 import { Menu, Utensils } from 'lucide-react';
 import type { NavItem } from '@/lib/types';
 import { cn } from '@/lib/utils';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { usePortal } from '@/context/PortalContext';
 
-const navItems: NavItem[] = [
+const baseNavItems: NavItem[] = [
   { title: 'Home', href: '/' },
   { title: 'Services', href: '/services' },
   { title: 'Gallery', href: '/gallery' },
   { title: 'About & Contact', href: '/about-contact' },
-  { title: 'Admin', href: '/admin/dashboard' },
 ];
+
+const portalNavItem: NavItem = { title: 'Portal', href: '/admin/dashboard' };
+
 
 export function Header() {
   const pathname = usePathname();
+  const { isUnlocked, setUnlocked } = usePortal();
   const [isSheetOpen, setSheetOpen] = useState(false);
+  const [navItems, setNavItems] = useState(baseNavItems);
+
+  useEffect(() => {
+    if (isUnlocked) {
+      setNavItems([...baseNavItems, portalNavItem]);
+    } else {
+      setNavItems(baseNavItems);
+    }
+  }, [isUnlocked]);
+  
+  // Auto-lock feature
+  useEffect(() => {
+      if (isUnlocked && pathname !== portalNavItem.href) {
+          setUnlocked(false);
+      }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pathname, isUnlocked]);
 
   const closeSheet = () => setSheetOpen(false);
 
@@ -39,7 +60,8 @@ export function Header() {
                 href={item.href}
                 className={cn(
                   'flex items-center text-lg font-medium transition-colors hover:text-foreground/80 sm:text-sm',
-                  pathname === item.href ? 'text-foreground' : 'text-foreground/60'
+                  pathname === item.href ? 'text-foreground' : 'text-foreground/60',
+                  item.href === portalNavItem.href && 'text-accent font-bold'
                 )}
               >
                 {item.title}
@@ -79,7 +101,8 @@ export function Header() {
                       onClick={closeSheet}
                       className={cn(
                         'text-lg font-medium transition-colors hover:text-foreground/80',
-                        pathname === item.href ? 'text-foreground' : 'text-foreground/60'
+                        pathname === item.href ? 'text-foreground' : 'text-foreground/60',
+                        item.href === portalNavItem.href && 'text-accent font-bold'
                       )}
                     >
                       {item.title}
