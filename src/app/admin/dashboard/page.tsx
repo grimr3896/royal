@@ -5,9 +5,12 @@ import { PackagesCms } from "@/components/admin/PackagesCms";
 import { GalleryCms } from "@/components/admin/GalleryCms";
 
 export default async function AdminDashboardPage() {
-  const services = await getServices();
+  const rawServices = await getServices();
   const packages = await getPackages();
   const galleryImages = await getGalleryImages();
+
+  // Remove non-serializable 'icon' property before passing to client component
+  const services = rawServices.map(({ icon, ...rest }) => rest);
 
   return (
     <div className="bg-background">
