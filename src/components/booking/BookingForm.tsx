@@ -75,6 +75,7 @@ export function BookingForm() {
     defaultValues: {
       name: '',
       email: '',
+      eventType: '',
       location: '',
       guestCount: 50,
       services: [],
