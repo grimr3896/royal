@@ -35,10 +35,10 @@ export default async function AdminDashboardPage() {
                 <BookingsCms bookings={bookings} />
             </TabsContent>
             <TabsContent value="services">
-                <ServicesCms services={services} />
+                <ServicesCms services={services} galleryImages={galleryImages} />
             </TabsContent>
             <TabsContent value="packages">
-                <PackagesCms packages={packages} />
+                <PackagesCms packages={packages} galleryImages={galleryImages} />
             </TabsContent>
             <TabsContent value="gallery">
                 <GalleryCms images={galleryImages} />
