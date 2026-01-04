@@ -25,6 +25,10 @@ export default function ContactPage() {
                   <a href="tel:0718469682" className="hover:text-primary">0718469682</a>
                 </li>
                 <li className="flex items-center gap-3">
+                  <Phone className="w-6 h-6 text-accent" />
+                  <a href="tel:0711665382" className="hover:text-primary">0711665382</a>
+                </li>
+                <li className="flex items-center gap-3">
                   <Mail className="w-6 h-6 text-accent" />
                   <a href="mailto:contact@savie.com" className="hover:text-primary">contact@savie.com</a>
                 </li>

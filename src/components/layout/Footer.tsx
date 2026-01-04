@@ -24,6 +24,8 @@ export function Footer() {
               <li className="flex items-center gap-2">
                 <Phone className="w-4 h-4 text-accent" />
                 <a href="tel:0718469682" className="hover:text-primary">0718469682</a>
+                 <span className="text-muted-foreground">/</span>
+                <a href="tel:0711665382" className="hover:text-primary">0711665382</a>
               </li>
               <li className="flex items-center gap-2">
                 <Mail className="w-4 h-4 text-accent" />
