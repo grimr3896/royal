@@ -8,10 +8,11 @@ import { Textarea } from "@/components/ui/textarea";
 import { useLocalStorage } from "@/hooks/use-local-storage";
 import type { Service, GalleryImage } from "@/lib/types";
 import Image from "next/image";
-import { Trash2, UploadCloud } from "lucide-react";
+import { Trash2, UploadCloud, File } from "lucide-react";
 import { useForm, SubmitHandler } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
+import { useState } from "react";
 
 const n8nSchema = z.object({
   webhookUrl: z.string().url({ message: "Please enter a valid n8n webhook URL." }),
@@ -46,6 +47,7 @@ export default function SiteManagerPage() {
     const [webhookUrl, setWebhookUrl] = useLocalStorage('n8nWebhookUrl', '');
     const [services, setServices] = useLocalStorage<Omit<Service, 'id'>[]>('services', []);
     const [galleryImages, setGalleryImages] = useLocalStorage<Omit<GalleryImage, 'id'|'imageHint'>&{caption: string}[]>('galleryImages', []);
+    const [selectedFileName, setSelectedFileName] = useState<string | null>(null);
 
     const {
         register: registerN8n,
@@ -64,9 +66,11 @@ export default function SiteManagerPage() {
         register: registerGallery,
         handleSubmit: handleSubmitGallery,
         reset: resetGalleryForm,
+        watch,
         formState: { errors: galleryErrors }
     } = useForm<GalleryFormInputs>({ resolver: zodResolver(gallerySchema) });
 
+    const galleryImageFile = watch('image');
 
     const onN8nSubmit: SubmitHandler<N8nFormInputs> = data => {
         setWebhookUrl(data.webhookUrl);
@@ -96,6 +100,7 @@ export default function SiteManagerPage() {
          };
         setGalleryImages([...galleryImages, newImage]);
         resetGalleryForm();
+        setSelectedFileName(null);
     };
 
     const deleteService = (index: number) => {
@@ -214,14 +219,32 @@ export default function SiteManagerPage() {
                             <div className="space-y-2">
                                 <Label htmlFor="gallery-image">Upload Image</Label>
                                 <div className="flex items-center justify-center w-full">
-                                    <label htmlFor="gallery-image-upload" className="flex flex-col items-center justify-center w-full h-32 border-2 border-peach-300 border-dashed rounded-lg cursor-pointer bg-peach-50 hover:bg-peach-100">
+                                    <label htmlFor="gallery-image-upload" className="flex flex-col items-center justify-center w-full h-32 border-2 border-peach-300 border-dashed rounded-lg cursor-pointer bg-peach-50 hover:bg-peach-100 relative">
                                         <div className="flex flex-col items-center justify-center pt-5 pb-6">
                                             <UploadCloud className="w-8 h-8 mb-2 text-gold-500"/>
                                             <p className="mb-2 text-sm text-gray-500"><span className="font-semibold">Click to upload</span></p>
                                         </div>
-                                        <Input id="gallery-image-upload" type="file" className="hidden" accept="image/*" {...registerGallery("image")} />
+                                        <Input 
+                                            id="gallery-image-upload" 
+                                            type="file" 
+                                            className="opacity-0 absolute inset-0 w-full h-full cursor-pointer" 
+                                            accept="image/*" 
+                                            {...registerGallery("image")}
+                                            onChange={(e) => {
+                                                const file = e.target.files?.[0];
+                                                if(file) setSelectedFileName(file.name);
+                                                // We need to re-register the file for the form
+                                                registerGallery('image').onChange(e);
+                                            }}
+                                         />
                                     </label>
-                                </div> 
+                                </div>
+                                {galleryImageFile?.[0] && (
+                                    <div className="mt-2 flex items-center gap-2 text-sm text-gray-600">
+                                        <File className="h-4 w-4" />
+                                        <span>{galleryImageFile[0].name}</span>
+                                    </div>
+                                )}
                                 {galleryErrors.image && <p className="text-sm text-red-600">{(galleryErrors.image as any).message}</p>}
                             </div>
                             <Button type="submit" className="bg-gold-500 hover:bg-gold-600 text-white">Add to Archive</Button>
@@ -247,4 +270,3 @@ export default function SiteManagerPage() {
       </div>
     </div>
   );
-}
