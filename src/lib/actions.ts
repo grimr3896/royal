@@ -53,72 +53,72 @@ export async function requestQuote(
 
   const data = parsed.data;
 
-  try {
-    // Save to Firestore
-    await addDoc(collection(db, 'bookings'), {
-      ...data,
-      eventDate: new Date(data.eventDate),
-      status: 'Pending',
-      createdAt: serverTimestamp(),
-    });
-  } catch (error) {
-    console.error('Firestore write failed:', error);
-    return {
-      message: 'There was an error saving your request. Please try again later.',
-      success: false,
-    };
+  // Save to Firestore if db is initialized
+  if (db) {
+    try {
+      await addDoc(collection(db, 'bookings'), {
+        ...data,
+        eventDate: new Date(data.eventDate),
+        status: 'Pending',
+        createdAt: serverTimestamp(),
+      });
+    } catch (error) {
+      console.error('Firestore write failed:', error);
+      return {
+        message: 'There was an error saving your request. Please try again later.',
+        success: false,
+      };
+    }
+  } else {
+    console.log('Database not configured. Skipping Firestore write.');
   }
   
-  if (!process.env.RESEND_API_KEY) {
+  if (process.env.RESEND_API_KEY) {
+     try {
+        const resend = new Resend(process.env.RESEND_API_KEY);
+        const formattedDate = format(new Date(data.eventDate), 'PPP');
+
+        // 1. Send confirmation email to the client
+        await resend.emails.send({
+          from: FROM_EMAIL,
+          to: [data.email],
+          subject: 'Booking Request Received',
+          html: `
+            <h1>Booking Request Received</h1>
+            <p>Thank you for contacting us, ${data.name}.</p>
+            <p>We have received your booking request for an event on ${formattedDate} and our team will review it shortly.</p>
+            <p>We will contact you to confirm availability and pricing.</p>
+            <br/>
+            <p>Regards,</p>
+            <p>The Savie Royal Kitchen Team</p>
+          `,
+        });
+
+        // 2. Send notification email to the admin
+        await resend.emails.send({
+            from: FROM_EMAIL,
+            to: [ADMIN_EMAIL],
+            subject: `New Quote Request from ${data.name}`,
+            html: `
+              <h1>New Quote Request</h1>
+              <p><strong>Name:</strong> ${data.name}</p>
+              <p><strong>Email:</strong> ${data.email}</p>
+              <hr/>
+              <p><strong>Event Date:</strong> ${formattedDate}</p>
+              <p><strong>Location:</strong> ${data.location}</p>
+              <p><strong>Guest Count:</strong> ${data.guestCount}</p>
+              <p><strong>Services:</strong> ${data.services?.join(', ') || 'None'}</p>
+              <p><strong>Special Requests:</strong> ${data.specialRequests || 'None'}</p>
+            `,
+          });
+
+      } catch (error) {
+        console.error('Email sending failed:', error);
+        // Don't block the user, as the data is already saved.
+        // Log the error for the developer to investigate.
+      }
+  } else {
     console.warn('RESEND_API_KEY is not set. Skipping email sending.');
-    return {
-      message: 'Thank you for your request! We will contact you shortly with a detailed quote.',
-      success: true,
-    };
-  }
-
-  try {
-    const resend = new Resend(process.env.RESEND_API_KEY);
-    const formattedDate = format(new Date(data.eventDate), 'PPP');
-
-    // 1. Send confirmation email to the client
-    await resend.emails.send({
-      from: FROM_EMAIL,
-      to: [data.email],
-      subject: 'Booking Request Received',
-      html: `
-        <h1>Booking Request Received</h1>
-        <p>Thank you for contacting us, ${data.name}.</p>
-        <p>We have received your booking request for an event on ${formattedDate} and our team will review it shortly.</p>
-        <p>We will contact you to confirm availability and pricing.</p>
-        <br/>
-        <p>Regards,</p>
-        <p>The Savie Royal Kitchen Team</p>
-      `,
-    });
-
-    // 2. Send notification email to the admin
-    await resend.emails.send({
-        from: FROM_EMAIL,
-        to: [ADMIN_EMAIL],
-        subject: `New Quote Request from ${data.name}`,
-        html: `
-          <h1>New Quote Request</h1>
-          <p><strong>Name:</strong> ${data.name}</p>
-          <p><strong>Email:</strong> ${data.email}</p>
-          <hr/>
-          <p><strong>Event Date:</strong> ${formattedDate}</p>
-          <p><strong>Location:</strong> ${data.location}</p>
-          <p><strong>Guest Count:</strong> ${data.guestCount}</p>
-          <p><strong>Services:</strong> ${data.services?.join(', ') || 'None'}</p>
-          <p><strong>Special Requests:</strong> ${data.specialRequests || 'None'}</p>
-        `,
-      });
-
-  } catch (error) {
-    console.error('Email sending failed:', error);
-    // Don't block the user, as the data is already saved.
-    // Log the error for the developer to investigate.
   }
 
   return {
