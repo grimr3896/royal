@@ -29,10 +29,6 @@ export function Footer() {
                 <Mail className="w-4 h-4 text-accent" />
                 <a href="mailto:contact@savie.com" className="hover:text-primary">contact@savie.com</a>
               </li>
-              <li className="flex items-center gap-2">
-                <MapPin className="w-4 h-4 text-accent" />
-                <span>123 Catering Lane, Foodville, ST 12345</span>
-              </li>
             </ul>
           </div>
           <div className="space-y-4">

@@ -28,10 +28,6 @@ export default function ContactPage() {
                   <Mail className="w-6 h-6 text-accent" />
                   <a href="mailto:contact@savie.com" className="hover:text-primary">contact@savie.com</a>
                 </li>
-                <li className="flex items-start gap-3">
-                  <MapPin className="w-6 h-6 text-accent mt-1" />
-                  <span>123 Catering Lane, Foodville, ST 12345</span>
-                </li>
               </ul>
             </div>
             <div>
