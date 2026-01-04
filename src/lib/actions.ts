@@ -24,7 +24,7 @@ export type FormState = {
 };
 
 
-const ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'admin@example.com';
+const ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'grimr3896@gmail.com';
 const FROM_EMAIL = process.env.FROM_EMAIL || 'Evergreen Events <noreply@yourdomain.com>';
 
 
