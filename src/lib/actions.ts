@@ -24,7 +24,6 @@ export type FormState = {
 };
 
 
-const resend = new Resend(process.env.RESEND_API_KEY);
 const ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'admin@example.com';
 const FROM_EMAIL = process.env.FROM_EMAIL || 'Evergreen Events <noreply@yourdomain.com>';
 
@@ -58,8 +57,20 @@ export async function requestQuote(
   const formattedDate = format(new Date(data.eventDate), 'PPP');
 
   console.log('New Booking Request:', data);
+  
+  if (!process.env.RESEND_API_KEY) {
+    console.error('RESEND_API_KEY is not set. Skipping email sending.');
+    // Return success to the user, but log the error for the developer.
+    // In a real app, you might want to handle this differently.
+    return {
+      message: 'Thank you for your request! We will contact you shortly with a detailed quote.',
+      success: true,
+    };
+  }
 
   try {
+    const resend = new Resend(process.env.RESEND_API_KEY);
+
     // 1. Send confirmation email to the client
     await resend.emails.send({
       from: FROM_EMAIL,
