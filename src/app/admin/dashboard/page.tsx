@@ -26,7 +26,9 @@ export default function AdminDashboardPage() {
 
   useEffect(() => {
     if (!db) {
-      setError('Firebase is not configured. Please add your Firebase project configuration to view bookings.');
+      // Firebase is not configured. We will show a loading/empty state
+      // instead of an aggressive error. The user will need to configure
+      // Firebase to see real data.
       setLoading(false);
       return;
     }
@@ -46,7 +48,7 @@ export default function AdminDashboardPage() {
       setLoading(false);
     }, (err) => {
         console.error("Firestore snapshot error:", err);
-        setError("Could not fetch bookings. Please check your Firestore rules and configuration.");
+        setError("Could not fetch bookings. Please check your Firestore rules and connection.");
         setLoading(false);
     });
 
@@ -69,7 +71,7 @@ export default function AdminDashboardPage() {
           {error ? (
               <Alert variant="destructive">
                   <AlertTriangle className="h-4 w-4" />
-                  <AlertTitle>Configuration Error</AlertTitle>
+                  <AlertTitle>Error</AlertTitle>
                   <AlertDescription>{error}</AlertDescription>
               </Alert>
           ) : (
@@ -121,7 +123,7 @@ export default function AdminDashboardPage() {
                 ) : (
                     <TableRow>
                         <TableCell colSpan={5} className="text-center h-24">
-                            No booking requests yet.
+                            No booking requests yet. Once Firebase is configured, they will appear here.
                         </TableCell>
                     </TableRow>
                 )}
