@@ -22,7 +22,7 @@ export default function ContactPage() {
               <ul className="space-y-4 text-lg">
                 <li className="flex items-center gap-3">
                   <Phone className="w-6 h-6 text-accent" />
-                  <a href="tel:+1234567890" className="hover:text-primary">(123) 456-7890</a>
+                  <a href="tel:0718469682" className="hover:text-primary">0718469682</a>
                 </li>
                 <li className="flex items-center gap-3">
                   <Mail className="w-6 h-6 text-accent" />
