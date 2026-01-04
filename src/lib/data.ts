@@ -1,6 +1,6 @@
 import type { ServiceCategory, Package, Testimonial, GalleryImage, Booking } from '@/lib/types';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
-import { Briefcase, Heart, Home, PartyPopper, Tent, UtensilsCrossed, Users, Wind, Flower } from 'lucide-react';
+import { Briefcase, Cake, GlassWater, Heart, Home, PartyPopper, Tent, UtensilsCrossed, Users, Wind, Flower, Award, Lightbulb } from 'lucide-react';
 
 export const serviceCategories: ServiceCategory[] = [
   {
@@ -30,6 +30,18 @@ export const serviceCategories: ServiceCategory[] = [
         eventTypes: 'Birthdays, Anniversaries, Graduations',
         icon: PartyPopper,
       },
+      {
+        title: 'Cocktail Receptions',
+        description: 'Elegant canapés, hors d\'oeuvres, and beverage services for sophisticated cocktail parties and social mixers.',
+        eventTypes: 'Mixers, Product Launches, Pre-Dinner Events',
+        icon: GlassWater,
+      },
+      {
+        title: 'Dessert & Cake Service',
+        description: 'Beautifully crafted dessert tables, custom cakes, and sweet treats to provide a sweet ending to your event.',
+        eventTypes: 'Weddings, Birthdays, Special Celebrations',
+        icon: Cake,
+      },
     ],
   },
   {
@@ -54,6 +66,12 @@ export const serviceCategories: ServiceCategory[] = [
         eventTypes: 'Buffet-style Events, Conferences',
         icon: UtensilsCrossed,
       },
+      {
+        title: 'Event Coordination',
+        description: 'On-site coordination to manage vendors, timelines, and logistics, ensuring your event unfolds flawlessly.',
+        eventTypes: 'Large-scale events, Weddings, Conferences',
+        icon: Award,
+      },
     ],
   },
   {
@@ -61,9 +79,9 @@ export const serviceCategories: ServiceCategory[] = [
     description: 'Transform your venue with our elegant and creative decoration services.',
     services: [
       {
-        title: 'Tent Setup',
-        description: 'High-quality tents for outdoor events, providing shelter and a defined space for your celebration.',
-        eventTypes: 'Outdoor Weddings, Garden Parties',
+        title: 'Tent & Marquee Setup',
+        description: 'High-quality tents and marquees for outdoor events, providing shelter and a defined space for your celebration.',
+        eventTypes: 'Outdoor Weddings, Garden Parties, Festivals',
         icon: Tent,
       },
       {
@@ -77,6 +95,12 @@ export const serviceCategories: ServiceCategory[] = [
         description: 'Stunning floral arrangements and complete theme execution to create a captivating atmosphere for your guests.',
         eventTypes: 'Weddings, Themed Parties, Corporate Galas',
         icon: Flower,
+      },
+       {
+        title: 'Lighting & Ambiance',
+        description: 'Creative lighting solutions, from string lights to uplighting, to set the perfect mood for your event.',
+        eventTypes: 'Evening Events, Weddings, Parties',
+        icon: Lightbulb,
       },
     ],
   },
