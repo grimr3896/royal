@@ -1,12 +1,17 @@
+
+'use client';
+
 import Image from 'next/image';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { getPackages } from '@/lib/data-loaders';
 import { Check } from 'lucide-react';
+import { useLocalStorage } from '@/hooks/use-local-storage';
+import type { Package } from '@/lib/types';
+import { packages as staticPackages } from '@/lib/data';
 
-export default async function PackagesPage() {
-  const packages = await getPackages();
+export default function PackagesPage() {
+  const [packages] = useLocalStorage<Package[]>('packages', staticPackages);
 
   return (
     <div className="bg-secondary">
@@ -21,8 +26,8 @@ export default async function PackagesPage() {
         </div>
 
         <div className="mt-16 grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {packages.map((pkg) => (
-            <Card key={pkg.id} className="flex flex-col bg-background">
+          {packages.map((pkg, index) => (
+            <Card key={index} className="flex flex-col bg-background">
               <CardHeader>
                 <div className="relative w-full h-48 mb-4">
                   <Image
