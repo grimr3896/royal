@@ -2,6 +2,7 @@
 
 import { z } from 'zod';
 import { Resend } from 'resend';
+import { format } from 'date-fns';
 
 const bookingSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters.'),
@@ -22,10 +23,11 @@ export type FormState = {
   };
 };
 
-// This is a mock action. In a real application, you would save this to a database.
-// I'm also adding a Resend integration example, but it's commented out.
-// To use it: `npm install resend` and set `RESEND_API_KEY` environment variable.
-// const resend = new Resend(process.env.RESEND_API_KEY);
+
+const resend = new Resend(process.env.RESEND_API_KEY);
+const ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'admin@example.com';
+const FROM_EMAIL = process.env.FROM_EMAIL || 'Evergreen Events <noreply@yourdomain.com>';
+
 
 export async function requestQuote(
   prevState: FormState,
@@ -53,33 +55,53 @@ export async function requestQuote(
   }
 
   const data = parsed.data;
+  const formattedDate = format(new Date(data.eventDate), 'PPP');
 
   console.log('New Booking Request:', data);
 
-  // Example of sending an email notification
-  /*
   try {
+    // 1. Send confirmation email to the client
     await resend.emails.send({
-      from: 'Evergreen Events <noreply@yourdomain.com>',
-      to: ['your-admin-email@example.com'],
-      subject: `New Quote Request: ${data.eventType}`,
+      from: FROM_EMAIL,
+      to: [data.email],
+      subject: 'Booking Request Received',
       html: `
-        <h1>New Quote Request</h1>
-        <p><strong>Name:</strong> ${data.name}</p>
-        <p><strong>Email:</strong> ${data.email}</p>
-        <p><strong>Event Type:</strong> ${data.eventType}</p>
-        <p><strong>Event Date:</strong> ${data.eventDate}</p>
-        <p><strong>Location:</strong> ${data.location}</p>
-        <p><strong>Guest Count:</strong> ${data.guestCount}</p>
-        <p><strong>Services:</strong> ${data.services?.join(', ')}</p>
-        <p><strong>Special Requests:</strong> ${data.specialRequests}</p>
+        <h1>Booking Request Received</h1>
+        <p>Thank you for contacting us, ${data.name}.</p>
+        <p>We have received your booking request for a ${data.eventType} on ${formattedDate} and our team will review it shortly.</p>
+        <p>We will contact you to confirm availability and pricing.</p>
+        <br/>
+        <p>Regards,</p>
+        <p>The Evergreen Events Team</p>
       `,
     });
+
+    // 2. Send notification email to the admin
+    await resend.emails.send({
+        from: FROM_EMAIL,
+        to: [ADMIN_EMAIL],
+        subject: `New Quote Request: ${data.eventType} for ${data.name}`,
+        html: `
+          <h1>New Quote Request</h1>
+          <p><strong>Name:</strong> ${data.name}</p>
+          <p><strong>Email:</strong> ${data.email}</p>
+          <hr/>
+          <p><strong>Event Type:</strong> ${data.eventType}</p>
+          <p><strong>Event Date:</strong> ${formattedDate}</p>
+          <p><strong>Location:</strong> ${data.location}</p>
+          <p><strong>Guest Count:</strong> ${data.guestCount}</p>
+          <p><strong>Services:</strong> ${data.services?.join(', ') || 'None'}</p>
+          <p><strong>Special Requests:</strong> ${data.specialRequests || 'None'}</p>
+        `,
+      });
+
   } catch (error) {
     console.error('Email sending failed:', error);
-    // Don't block the user if email fails
+    return {
+        message: 'There was an error submitting your request. Please try again later.',
+        success: false,
+    }
   }
-  */
 
   return {
     message: 'Thank you for your request! We will contact you shortly with a detailed quote.',
