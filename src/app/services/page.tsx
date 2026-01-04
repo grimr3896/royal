@@ -29,13 +29,24 @@ export default function ServicesPage() {
                 {category.services.map((service) => (
                   <Card key={service.title} className="flex flex-col">
                     <CardHeader>
-                      <div className="flex items-center gap-4">
+                      {service.image && (
+                          <div className="relative w-full h-40 mb-4">
+                              <Image 
+                                  src={service.image} 
+                                  alt={service.title} 
+                                  fill 
+                                  className="rounded-t-lg object-cover"
+                                  data-ai-hint={service.imageHint}
+                                />
+                          </div>
+                      )}
+                      <div className="flex items-start gap-4">
                         {service.icon && (
-                          <div className="flex-shrink-0">
-                            <service.icon className="h-8 w-8 text-accent" />
+                          <div className="flex-shrink-0 mt-1">
+                            <service.icon className="h-6 w-6 text-accent" />
                           </div>
                         )}
-                        <CardTitle>{service.title}</CardTitle>
+                        <CardTitle className="flex-grow">{service.title}</CardTitle>
                       </div>
                     </CardHeader>
                     <CardContent className="flex-grow space-y-4">

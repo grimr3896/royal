@@ -18,6 +18,8 @@ export type Service = {
   description: string;
   eventTypes: string;
   icon?: LucideIcon;
+  image?: string;
+  imageHint?: string;
 };
 
 export type Package = {
