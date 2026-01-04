@@ -18,13 +18,6 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -46,7 +39,6 @@ const allServices = serviceCategories.flatMap(category =>
 const bookingSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters.'),
   email: z.string().email('Invalid email address.'),
-  eventType: z.string().min(1, 'Please select an event type.'),
   eventDate: z.date({
     required_error: 'An event date is required.',
   }),
@@ -75,7 +67,6 @@ export function BookingForm() {
     defaultValues: {
       name: '',
       email: '',
-      eventType: '',
       location: '',
       guestCount: 50,
       services: [],
@@ -148,30 +139,6 @@ export function BookingForm() {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                 <FormField
                     control={form.control}
-                    name="eventType"
-                    render={({ field }) => (
-                    <FormItem>
-                        <FormLabel>Event Type</FormLabel>
-                        <Select onValueChange={field.onChange} defaultValue={field.value}>
-                        <FormControl>
-                            <SelectTrigger>
-                            <SelectValue placeholder="Select an event type" />
-                            </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                            <SelectItem value="Wedding">Wedding</SelectItem>
-                            <SelectItem value="Funeral">Funeral / Memorial</SelectItem>
-                            <SelectItem value="Corporate">Corporate Event</SelectItem>
-                            <SelectItem value="Private Party">Private Party</SelectItem>
-                            <SelectItem value="Other">Other</SelectItem>
-                        </SelectContent>
-                        </Select>
-                        <FormMessage>{state.errors?.eventType}</FormMessage>
-                    </FormItem>
-                    )}
-                />
-                <FormField
-                    control={form.control}
                     name="eventDate"
                     render={({ field }) => (
                     <FormItem className="flex flex-col">
@@ -210,9 +177,6 @@ export function BookingForm() {
                     </FormItem>
                     )}
                 />
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                 <FormField
                     control={form.control}
                     name="location"
@@ -226,7 +190,10 @@ export function BookingForm() {
                     </FormItem>
                     )}
                 />
-                <FormField
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                 <FormField
                     control={form.control}
                     name="guestCount"
                     render={({ field }) => (

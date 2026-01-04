@@ -44,7 +44,6 @@ export type Booking = {
   id: string;
   name: string;
   email: string;
-  eventType: string;
   eventDate: Date;
   location: string;
   guestCount: number;

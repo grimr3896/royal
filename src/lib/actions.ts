@@ -7,7 +7,6 @@ import { format } from 'date-fns';
 const bookingSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters.'),
   email: z.string().email('Invalid email address.'),
-  eventType: z.string().min(1, 'Please select an event type.'),
   eventDate: z.string().min(1, 'Please select a date.'),
   location: z.string().min(3, 'Location is required.'),
   guestCount: z.coerce.number().min(1, 'Guest count must be at least 1.'),
@@ -35,7 +34,6 @@ export async function requestQuote(
   const rawFormData = {
     name: formData.get('name'),
     email: formData.get('email'),
-    eventType: formData.get('eventType'),
     eventDate: formData.get('eventDate'),
     location: formData.get('location'),
     guestCount: formData.get('guestCount'),
@@ -79,7 +77,7 @@ export async function requestQuote(
       html: `
         <h1>Booking Request Received</h1>
         <p>Thank you for contacting us, ${data.name}.</p>
-        <p>We have received your booking request for a ${data.eventType} on ${formattedDate} and our team will review it shortly.</p>
+        <p>We have received your booking request for an event on ${formattedDate} and our team will review it shortly.</p>
         <p>We will contact you to confirm availability and pricing.</p>
         <br/>
         <p>Regards,</p>
@@ -91,13 +89,12 @@ export async function requestQuote(
     await resend.emails.send({
         from: FROM_EMAIL,
         to: [ADMIN_EMAIL],
-        subject: `New Quote Request: ${data.eventType} for ${data.name}`,
+        subject: `New Quote Request from ${data.name}`,
         html: `
           <h1>New Quote Request</h1>
           <p><strong>Name:</strong> ${data.name}</p>
           <p><strong>Email:</strong> ${data.email}</p>
           <hr/>
-          <p><strong>Event Type:</strong> ${data.eventType}</p>
           <p><strong>Event Date:</strong> ${formattedDate}</p>
           <p><strong>Location:</strong> ${data.location}</p>
           <p><strong>Guest Count:</strong> ${data.guestCount}</p>

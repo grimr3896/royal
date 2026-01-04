@@ -32,7 +32,6 @@ export default function AdminDashboardPage() {
               <TableRow>
                 <TableHead className="w-[100px]">ID</TableHead>
                 <TableHead>Client</TableHead>
-                <TableHead>Event Type</TableHead>
                 <TableHead>Event Date</TableHead>
                 <TableHead>Guests</TableHead>
                 <TableHead className="text-right">Status</TableHead>
@@ -46,7 +45,6 @@ export default function AdminDashboardPage() {
                     <div>{booking.name}</div>
                     <div className="text-sm text-muted-foreground">{booking.email}</div>
                   </TableCell>
-                  <TableCell>{booking.eventType}</TableCell>
                   <TableCell>{format(booking.eventDate, 'PPP')}</TableCell>
                   <TableCell>{booking.guestCount}</TableCell>
                   <TableCell className="text-right">
