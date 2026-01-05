@@ -155,7 +155,7 @@ export default function ServicesPage() {
           </div>
 
           <div className="mt-16 grid grid-cols-1 lg:grid-cols-3 gap-8">
-            {packages.map((pkg, index) => (
+            {(isClient ? packages : staticPackages).map((pkg, index) => (
               <Card key={index} className="flex flex-col bg-secondary">
                 <CardHeader>
                   {pkg.imageUrl && (
