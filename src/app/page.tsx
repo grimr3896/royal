@@ -9,24 +9,37 @@ import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { serviceCategories as staticServiceCategories, testimonials } from '@/lib/data';
 import { ArrowRight, CheckCircle } from 'lucide-react';
 import { useLocalStorage } from '@/hooks/use-local-storage';
-import type { Service } from '@/lib/types';
+import type { Service, ServiceCategory } from '@/lib/types';
 import { useEffect, useState } from 'react';
 
 
 export default function Home() {
   const defaultHeroImage = PlaceHolderImages.find(p => p.id === 'hero-main');
   const [heroImageUrl] = useLocalStorage<string | null>('heroImageUrl', defaultHeroImage?.imageUrl ?? null);
-  const [services] = useLocalStorage<Omit<Service, 'id'>[]>('services', []);
+  const [services] = useLocalStorage<Service[]>('services', []);
   const [isClient, setIsClient] = useState(false);
 
   useEffect(() => {
     setIsClient(true);
   }, []);
   
-  const serviceCategories = staticServiceCategories.map(cat => ({
-      ...cat,
-      services: cat.title === 'Catering Services' && services.length > 0 ? services : cat.services
-  }));
+  const serviceCategoriesToDisplay = services.reduce((acc, service) => {
+    let category = acc.find(c => c.title === service.category);
+    if (!category) {
+        const staticCategory = staticServiceCategories.find(sc => sc.title === service.category);
+        category = {
+            title: service.category,
+            description: staticCategory?.description || 'A category of our services.',
+            services: [],
+        };
+        acc.push(category);
+    }
+    if (category.services.length < 3) { // Limit services displayed per category on homepage
+        category.services.push(service);
+    }
+    return acc;
+  }, [] as ServiceCategory[]);
+
   
   const heroImage = isClient && heroImageUrl ? {imageUrl: heroImageUrl, description: 'Custom hero image', imageHint: 'event table'} : defaultHeroImage;
 
@@ -110,7 +123,7 @@ export default function Home() {
               </p>
             </div>
             <div className="mt-12 grid grid-cols-1 md:grid-cols-3 gap-8">
-              {serviceCategories.slice(0,3).map((category, index) => (
+              {isClient && serviceCategoriesToDisplay.slice(0,3).map((category, index) => (
                 <Card key={index} className="flex flex-col">
                   <CardHeader>
                     <CardTitle>{category.title}</CardTitle>
@@ -174,3 +187,5 @@ export default function Home() {
     </div>
   );
 }
+
+    

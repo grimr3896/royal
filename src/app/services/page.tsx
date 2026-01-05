@@ -5,8 +5,12 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { packages as staticPackages, serviceCategories as staticServiceCategories } from '@/lib/data';
 import * as LucideIcons from 'lucide-react';
-import type { Service, Package } from '@/lib/types';
+import type { Service, Package, ServiceCategory } from '@/lib/types';
 import { useLocalStorage } from '@/hooks/use-local-storage';
+
+const allStaticServices = staticServiceCategories.flatMap(category => 
+    category.services.map(service => ({...service, id: service.title.toLowerCase().replace(/ /g, '-'), category: category.title}))
+);
 
 const iconMap = {
   'Heart': LucideIcons.Heart,
@@ -23,7 +27,7 @@ const iconMap = {
   'Check': LucideIcons.Check,
 };
 
-function getIcon(service: Omit<Service, 'id'>) {
+function getIcon(service: Service) {
     const iconName = service.icon as string | undefined;
     if (iconName && iconName in iconMap) {
         return iconMap[iconName as keyof typeof iconMap];
@@ -50,20 +54,23 @@ function getIcon(service: Omit<Service, 'id'>) {
 
 export default function ServicesPage() {
 
-  const [services] = useLocalStorage<Omit<Service, 'id'>[]>('services', []);
+  const [services] = useLocalStorage<Service[]>('services', allStaticServices);
   const [packages] = useLocalStorage<Omit<Package, 'id'>[]>('packages', staticPackages);
   
-  const serviceCategories = staticServiceCategories.reduce((acc, category) => {
-    let categoryServices: Omit<Service, 'id'>[] = category.services;
-    
-    // If services are managed in localStorage, we use them for the main catering category
-    if(category.title === 'Catering Services' && services.length > 0) {
-        categoryServices = services;
+  const serviceCategories = services.reduce((acc, service) => {
+    let category = acc.find(c => c.title === service.category);
+    if (!category) {
+        const staticCategory = staticServiceCategories.find(sc => sc.title === service.category);
+        category = {
+            title: service.category,
+            description: staticCategory?.description || 'A category of our services.',
+            services: [],
+        };
+        acc.push(category);
     }
-
-    acc.push({ ...category, services: categoryServices });
+    category.services.push(service);
     return acc;
-  }, [] as (typeof staticServiceCategories));
+  }, [] as ServiceCategory[]);
 
 
   return (
@@ -87,7 +94,7 @@ export default function ServicesPage() {
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                 {category.services.map((service, index) => {
-                  const Icon = getIcon(service);
+                  const Icon = getIcon(service as Service);
                   const imageUrl = service.imageUrl ?? (service as any).image; // compatibility
                   const serviceId = service.title.toLowerCase().replace(/ /g, '-');
                   return (
@@ -150,14 +157,16 @@ export default function ServicesPage() {
             {packages.map((pkg, index) => (
               <Card key={index} className="flex flex-col bg-secondary">
                 <CardHeader>
-                  <div className="relative w-full h-48 mb-4">
-                    <Image
-                      src={pkg.imageUrl ?? (pkg as any).image}
-                      alt={pkg.title}
-                      fill
-                      className="rounded-t-lg object-cover"
-                    />
-                  </div>
+                  {pkg.imageUrl && (
+                    <div className="relative w-full h-48 mb-4">
+                        <Image
+                        src={pkg.imageUrl ?? (pkg as any).image}
+                        alt={pkg.title}
+                        fill
+                        className="rounded-t-lg object-cover"
+                        />
+                    </div>
+                  )}
                   <CardTitle className="font-headline text-2xl">{pkg.title}</CardTitle>
                   <CardDescription>{pkg.description}</CardDescription>
                 </CardHeader>
@@ -194,3 +203,5 @@ export default function ServicesPage() {
     </div>
   );
 }
+
+    

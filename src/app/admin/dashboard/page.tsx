@@ -14,6 +14,11 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { useState, useEffect } from "react";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
+import { serviceCategories } from "@/lib/data";
+
+const allStaticServices = serviceCategories.flatMap(category => 
+    category.services.map(service => ({...service, category: category.title}))
+);
 
 const n8nSchema = z.object({
   webhookUrl: z.string().url({ message: "Please enter a valid n8n webhook URL." }),
@@ -24,6 +29,8 @@ const serviceSchema = z.object({
   description: z.string().min(10, "Description is required."),
   icon: z.string().min(1, "Icon name is required."),
   image: z.any().optional(),
+  category: z.string().min(3, "Category is required."),
+  eventTypes: z.string().min(3, "Event types are required."),
 });
 
 const gallerySchema = z.object({
@@ -51,7 +58,7 @@ const toBase64 = (file: File): Promise<string> => new Promise((resolve, reject) 
 
 export default function SiteManagerPage() {
     const [webhookUrl, setWebhookUrl] = useLocalStorage('n8nWebhookUrl', '');
-    const [services, setServices] = useLocalStorage<Omit<Service, 'id'>[]>('services', []);
+    const [services, setServices] = useLocalStorage<Service[]>('services', allStaticServices);
     const [galleryImages, setGalleryImages] = useLocalStorage<Omit<GalleryImage, 'id'|'imageHint'>&{caption: string}[]>('galleryImages', []);
     const [heroImageUrl, setHeroImageUrl] = useLocalStorage<string | null>('heroImageUrl', null);
     
@@ -117,6 +124,8 @@ export default function SiteManagerPage() {
                 description: data.description,
                 icon: data.icon,
                 imageUrl: imageBase64 ?? existingService.imageUrl, 
+                category: data.category,
+                eventTypes: data.eventTypes,
             };
             setServices(updatedServices);
             setEditingServiceIndex(null);
@@ -125,13 +134,14 @@ export default function SiteManagerPage() {
                 alert("An image is required to add a new service.");
                 return;
             }
-            const newService = { 
+            const newService: Service = { 
+                id: data.title.toLowerCase().replace(/ /g, '-'),
                 title: data.title,
                 description: data.description,
                 icon: data.icon,
                 imageUrl: imageBase64,
-                eventTypes: 'Managed via Portal',
-                category: 'Managed via Portal',
+                eventTypes: data.eventTypes,
+                category: data.category,
             };
             setServices([...services, newService]);
         }
@@ -176,6 +186,8 @@ export default function SiteManagerPage() {
         setServiceValue('title', service.title);
         setServiceValue('description', service.description);
         setServiceValue('icon', service.icon as string);
+        setServiceValue('category', service.category);
+        setServiceValue('eventTypes', service.eventTypes);
     };
     
     const cancelEdit = () => {
@@ -300,6 +312,18 @@ export default function SiteManagerPage() {
                                 <Textarea id="service-description" {...registerService("description")} placeholder="Describe the service..." />
                                 {serviceErrors.description && <p className="text-sm text-red-600">{serviceErrors.description.message}</p>}
                             </div>
+                            <div className="grid grid-cols-2 gap-4">
+                                <div className="space-y-2">
+                                    <Label htmlFor="service-category">Category</Label>
+                                    <Input id="service-category" {...registerService("category")} placeholder="e.g., Catering Services" />
+                                    {serviceErrors.category && <p className="text-sm text-red-600">{serviceErrors.category.message}</p>}
+                                </div>
+                                <div className="space-y-2">
+                                    <Label htmlFor="service-event-types">Event Types</Label>
+                                    <Input id="service-event-types" {...registerService("eventTypes")} placeholder="e.g., Weddings, Receptions" />
+                                    {serviceErrors.eventTypes && <p className="text-sm text-red-600">{serviceErrors.eventTypes.message}</p>}
+                                </div>
+                           </div>
                             <div className="space-y-2">
                                 <Label htmlFor="service-image">Service Image {editingServiceIndex !== null && '(Optional: to replace existing)'}</Label>
                                 <Input id="service-image" type="file" accept="image/*" {...registerService("image")} />
@@ -323,7 +347,10 @@ export default function SiteManagerPage() {
                                <div key={index} className="flex items-center justify-between p-3 bg-peach-50 rounded-lg">
                                    <div className="flex items-center gap-3">
                                        <Image src={service.imageUrl as string} alt={service.title} width={40} height={40} className="rounded-md object-cover" />
-                                       <span className="font-medium">{service.title}</span>
+                                       <div className="flex flex-col">
+                                            <span className="font-medium">{service.title}</span>
+                                            <span className="text-sm text-muted-foreground">{service.category}</span>
+                                       </div>
                                    </div>
                                    <div className="flex gap-2">
                                        <Button variant="ghost" size="icon" onClick={() => handleEditService(index)}>
@@ -409,3 +436,5 @@ export default function SiteManagerPage() {
     </div>
   );
 }
+
+    
