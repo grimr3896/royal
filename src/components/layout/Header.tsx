@@ -16,6 +16,7 @@ const baseNavItems: NavItem[] = [
   { title: 'Services', href: '/services' },
   { title: 'Gallery', href: '/gallery' },
   { title: 'About & Contact', href: '/about-contact' },
+  { title: 'Book Now', href: '/booking', isButton: true },
 ];
 
 const portalNavItem: NavItem = { title: 'Portal', href: '/admin/dashboard' };
@@ -29,7 +30,7 @@ export function Header() {
   const isPortalPage = pathname === portalNavItem.href;
   const showPortalTab = isUnlocked && isPortalPage;
   
-  const navItems = showPortalTab ? [...baseNavItems, portalNavItem] : baseNavItems;
+  const navItems = showPortalTab ? [...baseNavItems.slice(0, -1), portalNavItem, baseNavItems.slice(-1)[0]] : baseNavItems;
 
   // Auto-lock feature: Lock the portal if we navigate away from it.
   useEffect(() => {
@@ -48,26 +49,28 @@ export function Header() {
           <span className="font-bold inline-block font-headline">Savie Royal Kitchen</span>
         </Link>
         <div className="flex flex-1 items-center justify-end space-x-2">
-          <nav className="hidden md:flex gap-6">
+          <nav className="hidden md:flex items-center gap-6">
             {navItems.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={cn(
-                  'flex items-center text-lg font-medium transition-colors hover:text-foreground/80 sm:text-sm',
-                  pathname === item.href ? 'text-foreground' : 'text-foreground/60',
-                  item.href === portalNavItem.href && 'text-accent font-bold'
-                )}
-              >
-                {item.title}
-              </Link>
+              item.isButton ? (
+                <Button asChild key={item.href}>
+                    <Link href={item.href}>{item.title}</Link>
+                </Button>
+              ) : (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={cn(
+                    'flex items-center text-lg font-medium transition-colors hover:text-foreground/80 sm:text-sm',
+                    pathname === item.href ? 'text-foreground' : 'text-foreground/60',
+                    item.href === portalNavItem.href && 'text-accent font-bold'
+                  )}
+                >
+                  {item.title}
+                </Link>
+              )
             ))}
           </nav>
-          <div className="hidden md:flex items-center space-x-2">
-             <Button asChild>
-                <Link href="/booking">Book Now</Link>
-            </Button>
-          </div>
+          
           <Sheet open={isSheetOpen} onOpenChange={setSheetOpen}>
             <SheetTrigger asChild>
               <Button variant="outline" size="icon" className="md:hidden">
@@ -89,7 +92,7 @@ export function Header() {
                 </SheetHeader>
               <div className="flex flex-col h-full pt-8">
                 <nav className="flex flex-col gap-6">
-                  {navItems.map((item) => (
+                  {navItems.filter(item => !item.isButton).map((item) => (
                     <Link
                       key={item.href}
                       href={item.href}
