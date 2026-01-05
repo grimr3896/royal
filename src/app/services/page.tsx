@@ -8,6 +8,7 @@ import { packages as staticPackages, serviceCategories as staticServiceCategorie
 import * as LucideIcons from 'lucide-react';
 import type { Service, Package, ServiceCategory } from '@/lib/types';
 import { useLocalStorage } from '@/hooks/use-local-storage';
+import { useEffect, useState } from 'react';
 
 const allStaticServices = staticServiceCategories.flatMap(category => 
     category.services.map(service => ({...service, id: service.title.toLowerCase().replace(/ /g, '-'), category: category.title}))
@@ -42,11 +43,6 @@ function getIcon(service: Service) {
         'Dessert & Cake Service': LucideIcons.Cake,
         'Professional Waiters & Servers': LucideIcons.Users,
         'Table Setup & Clearing': LucideIcons.UtensilsCrossed,
-        'Event Coordination': LucideIcons.Award,
-        'Tent & Marquee Setup': LucideIcons.Tent,
-        'Table & Chair Décor': LucideIcons.Flower,
-        'Floral & Theme Decoration': LucideIcons.Flower,
-        'Lighting & Ambiance': LucideIcons.Lightbulb,
         'Funeral Catering': LucideIcons.Heart,
         'Buffet Management': LucideIcons.UtensilsCrossed,
     };
@@ -54,9 +50,13 @@ function getIcon(service: Service) {
 }
 
 export default function ServicesPage() {
-
   const [services] = useLocalStorage<Service[]>('services', allStaticServices);
   const [packages] = useLocalStorage<Omit<Package, 'id'>[]>('packages', staticPackages);
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
   
   const serviceCategories = services.reduce((acc, service) => {
     let category = acc.find(c => c.title === service.category);
@@ -87,7 +87,7 @@ export default function ServicesPage() {
         </div>
 
         <div className="mt-16 space-y-16">
-          {serviceCategories.map((category) => (
+          {(isClient ? serviceCategories : staticServiceCategories).map((category) => (
             <div key={category.title}>
               <div className="text-center mb-10">
                 <h2 className="text-3xl font-headline font-bold">{category.title}</h2>
