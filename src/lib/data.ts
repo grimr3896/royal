@@ -138,6 +138,7 @@ export const serviceCategories: ServiceCategory[] = [
 
 export const packages: Package[] = [
   {
+    id: 'wedding-package',
     title: 'The Wedding Package',
     description: 'An all-inclusive package for a perfect wedding celebration.',
     guestCount: '50-200 guests',
@@ -151,6 +152,7 @@ export const packages: Package[] = [
     ],
   },
   {
+    id: 'funeral-package',
     title: 'The Funeral Package',
     description: 'A respectful and comprehensive service for memorial gatherings.',
     guestCount: '30-150 guests',
@@ -164,6 +166,7 @@ export const packages: Package[] = [
     ],
   },
   {
+    id: 'corporate-package',
     title: 'The Corporate Package',
     description: 'Professional and efficient catering for your business events.',
     guestCount: '20-500 guests',
