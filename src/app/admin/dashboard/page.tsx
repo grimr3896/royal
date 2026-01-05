@@ -69,7 +69,8 @@ const aboutPageSchema = z.object({
         email: z.string().email(),
         whatsapp1: z.string().min(1),
         whatsapp2: z.string().min(1),
-        mapImageUrl: z.string().url(),
+        mapImageUrl: z.string().url().optional(),
+        mapImage: z.any().optional(),
         hours: z.array(z.string().min(1))
     })
 });
@@ -265,8 +266,14 @@ export default function SiteManagerPage() {
             const imageBase64 = await toBase64(data.story.image[0]);
             newData.story.imageUrl = imageBase64;
         }
+        if (data.contact.mapImage && data.contact.mapImage.length > 0) {
+            const imageBase64 = await toBase64(data.contact.mapImage[0]);
+            newData.contact.mapImageUrl = imageBase64;
+        }
         // @ts-ignore
         delete newData.story.image;
+        // @ts-ignore
+        delete newData.contact.mapImage;
         setAboutPageContent(newData);
         alert("About page content updated!");
     };
@@ -532,9 +539,12 @@ export default function SiteManagerPage() {
                                     <Input placeholder="Phone 1" {...registerAbout("contact.phone1")} />
                                     <Input placeholder="Phone 2" {...registerAbout("contact.phone2")} />
                                     <Input placeholder="Email" {...registerAbout("contact.email")} />
-                                    <Input placeholder="Map Image URL" {...registerAbout("contact.mapImageUrl")} />
                                     <Input placeholder="WhatsApp 1" {...registerAbout("contact.whatsapp1")} />
                                     <Input placeholder="WhatsApp 2" {...registerAbout("contact.whatsapp2")} />
+                                </div>
+                                <div className="space-y-2">
+                                     <Label>Map Image (optional: to replace existing)</Label>
+                                     <Input type="file" accept="image/*" {...registerAbout("contact.mapImage")} />
                                 </div>
                                 <div className="space-y-2">
                                     <Label>Business Hours</Label>
@@ -653,3 +663,5 @@ export default function SiteManagerPage() {
     </div>
   );
 }
+
+    
