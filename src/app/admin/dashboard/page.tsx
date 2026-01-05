@@ -411,7 +411,7 @@ export default function SiteManagerPage() {
                 <Card className="bg-white border-peach-200 shadow-md">
                     <CardHeader>
                          <CardTitle className="font-headline text-2xl text-gold-600">
-                            Service Catalog
+                            Live Service Registry
                         </CardTitle>
                         <CardDescription>
                             Manage all services currently displayed on the services page.
