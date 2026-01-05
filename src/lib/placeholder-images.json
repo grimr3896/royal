@@ -41,6 +41,78 @@
       "description": "A professional African man in business attire.",
       "imageUrl": "https://images.unsplash.com/photo-1596075780750-8124911472b2?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxhZnJpY2FuJTIwbWFufGVufDB8fHx8MTc2ODc1MDIzMHww&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "man portrait"
+    },
+    {
+      "id": "service-wedding",
+      "description": "A beautiful wedding reception setup.",
+      "imageUrl": "https://images.unsplash.com/photo-1522968439036-e6338d48381f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHx3ZWRkaW5nJTIwcmVjZXB0aW9ufGVufDB8fHx8MTc2OTE3Njc2N3ww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "wedding reception"
+    },
+    {
+      "id": "service-funeral",
+      "description": "A quiet and respectful gathering.",
+      "imageUrl": "https://images.unsplash.com/photo-1594911145154-1b4d27dd976d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxxdWlldCUyMGdhdGhlcmluZ3xlbnwwfHx8fDE3NjkxNzY3Njd8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "quiet gathering"
+    },
+    {
+      "id": "service-corporate",
+      "description": "A professional business meeting with catering.",
+      "imageUrl": "https://images.unsplash.com/photo-1556761175-b413da4baf72?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxidXNpbmVzcyUyMG1lZXRpbmd8ZW58MHx8fHwxNzY5MTc2NzY3fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "business meeting"
+    },
+    {
+      "id": "service-private",
+      "description": "A happy family celebrating together.",
+      "imageUrl": "https://images.unsplash.com/photo-1537884944318-390069bb8665?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxmYW1pbHklMjBjZWxlYnJhdGlvbnxlbnwwfHx8fDE3NjkxNzY3Njd8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "family celebration"
+    },
+    {
+      "id": "service-staff",
+      "description": "A professional server at an event.",
+      "imageUrl": "https://images.unsplash.com/photo-1587574293344-3d9646433895?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxwcm9mZXNzaW9uYWwlMjBzZXJ2ZXJ8ZW58MHx8fHwxNzY5MTc2NzY3fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "professional server"
+    },
+    {
+      "id": "service-decoration",
+      "description": "Elegant event decor with lighting.",
+      "imageUrl": "https://images.unsplash.com/photo-1519688384-3619f9f53558?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxldmVudCUyMGRlY29yfGVufDB8fHx8fDE3NjkxNzY3Njd8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "event decor"
+    },
+    {
+      "id": "gallery-1",
+      "description": "A display of catered food at an event.",
+      "imageUrl": "https://images.unsplash.com/photo-1542866755-10373d368997?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxidWZmZXQlMjBzcHJlYWR8ZW58MHx8fHwxNzY2OTEzODE5fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "catered food"
+    },
+    {
+      "id": "gallery-3",
+      "description": "A close-up of a beautifully decorated table.",
+      "imageUrl": "https://images.unsplash.com/photo-1569010183177-15a3fb34c672?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxldmVudCUyMHRhYmxlJTIwZGVjb3JhdGlvbnxlbnwwfHx8fDE3NjY5MTM4MTl8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "table decoration"
+    },
+    {
+      "id": "gallery-4",
+      "description": "A wide shot of a buffet spread.",
+      "imageUrl": "https://images.unsplash.com/photo-1739440426771-8265663f8899?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxjYXRlcmVkJTIwZm9vZHxlbnwwfHx8fDE3NjY5MTM4MTl8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "buffet spread"
+    },
+    {
+      "id": "gallery-6",
+      "description": "A large event tent set up for a party.",
+      "imageUrl": "https://images.unsplash.com/photo-1568494759369-12f518382348?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxldmVudCUyMHRlbnR8ZW58MHx8fHwxNzY2OTEzODE5fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "event tent"
+    },
+    {
+      "id": "gallery-7",
+      "description": "A beautiful dessert table at an event.",
+      "imageUrl": "https://images.unsplash.com/photo-1551024601-bec78aea704b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxkZXNzZXJ0JTIwdGFibGV8ZW58MHx8fHwxNzY2OTEzODE5fDA&ixlibrb-4.1.0&q=80&w=1080",
+      "imageHint": "dessert table"
+    },
+    {
+      "id": "gallery-8",
+      "description": "An elegant floral centerpiece on a table.",
+      "imageUrl": "https://images.unsplash.com/photo-1582793926079-9a1599859a72?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxmbG9yYWwlMjBjZW50ZXJwaWVjZXxlbnwwfHx8fDE3NjY5MTM4MTl8MA&ixlibrb-4.1.0&q=80&w=1080",
+      "imageHint": "floral centerpiece"
     }
   ]
 }

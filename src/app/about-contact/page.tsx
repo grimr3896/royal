@@ -33,7 +33,7 @@ const defaultAboutContent = {
         subtitle: "A tradition of culinary excellence and heartfelt service.",
         paragraph1: "Savie Royal Kitchen was founded over two decades ago with a simple mission: to bring people together over unforgettable meals. What started in a small family kitchen has blossomed into one of the region's most trusted catering companies, serving everything from joyous weddings to solemn memorials.",
         paragraph2: "Our founder, guided by generations of family recipes and a passion for hospitality, built this company on the core values of quality, reliability, and respect. Today, we continue that legacy, treating every event as if it were for our own family.",
-        imageUrl: PlaceHolderImages.find(p => p.id === 'about-team')?.imageUrl ?? "https://images.unsplash.com/photo-1621989013282-b3c864a1361b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxhZnJpY2FuJTIwY2hlZnN8ZW58MHx8fHwxNzY4NzQ5OTM1fDA&ixlib=rb-4.1.0&q=80&w=1080",
+        imageUrl: PlaceHolderImages.find(p => p.id === 'about-team')?.imageUrl,
     },
     values: {
         supertitle: "Our Values",
