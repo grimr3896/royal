@@ -1,308 +1,161 @@
 'use client';
 
-import { useActionState } from 'react';
-import { useFormStatus } from 'react-dom';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { useForm } from 'react-hook-form';
-import { z } from 'zod';
-import { useEffect, useRef } from 'react';
-
+import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
-import {
-  Form,
-  FormControl,
-  FormDescription,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Label } from '@/components/ui/label';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
-import { Checkbox } from '@/components/ui/checkbox';
-import { Textarea } from '@/components/ui/textarea';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { CalendarIcon, CheckCircle } from 'lucide-react';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { CalendarIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 import { serviceCategories } from '@/lib/data';
-import { requestQuote, type FormState } from '@/lib/actions';
-import { useLocalStorage }from '@/hooks/use-local-storage';
 
-const allServices = serviceCategories.flatMap(category =>
-  category.services.map(service => ({
-    id: service.title.toLowerCase().replace(/ /g, '-'),
-    label: service.title,
-  }))
-);
-
-const bookingSchema = z.object({
-  name: z.string().min(2, 'Name must be at least 2 characters.'),
-  email: z.string().email('Invalid email address.'),
-  phone: z.string().min(10, 'Please enter a valid phone number.'),
-  eventDate: z.date({
-    required_error: 'An event date is required.',
-  }),
-  location: z.string().min(3, 'Location is required.'),
-  guestCount: z.coerce.number().min(1, 'Guest count must be at least 1.'),
-  services: z.array(z.string()).optional(),
-  specialRequests: z.string().optional(),
-});
-
-function SubmitButton() {
-  const { pending } = useFormStatus();
-  return (
-    <Button type="submit" disabled={pending} className="w-full">
-      {pending ? 'Submitting...' : 'Request a Quote'}
-    </Button>
-  );
-}
+const eventTypes = [
+    "Wedding",
+    "Corporate Event",
+    "Private Party",
+    "Funeral / Memorial",
+    "Other"
+];
 
 export function BookingForm({ selectedService }: { selectedService?: string }) {
-  const formRef = useRef<HTMLFormElement>(null);
-  const initialState: FormState = { message: '', success: false };
-  const [state, formAction] = useActionState(requestQuote, initialState);
-  const [webhookUrl] = useLocalStorage('n8nWebhookUrl', '');
+    const [fullName, setFullName] = useState('');
+    const [phone, setPhone] = useState('');
+    const [email, setEmail] = useState('');
+    const [eventType, setEventType] = useState('');
+    const [eventDate, setEventDate] = useState<Date | undefined>();
+    const [location, setLocation] = useState('');
+    const [guestCount, setGuestCount] = useState('');
+    const [message, setMessage] = useState('');
 
-  const form = useForm<z.infer<typeof bookingSchema>>({
-    resolver: zodResolver(bookingSchema),
-    defaultValues: {
-      name: '',
-      email: '',
-      phone: '',
-      location: '',
-      guestCount: 50,
-      services: selectedService ? [selectedService] : [],
-      specialRequests: '',
-    },
-  });
+    const [isClient, setIsClient] = useState(false);
+    useEffect(() => {
+        setIsClient(true);
+        if (selectedService) {
+            const allServices = serviceCategories.flatMap(cat => cat.services.map(s => ({id: s.title.toLowerCase().replace(/ /g, '-'), title: s.title})));
+            const matchedService = allServices.find(s => s.id === selectedService);
+            if(matchedService){
+                setMessage(`I'm interested in the "${matchedService.title}" service.`);
+            }
+        }
+    }, [selectedService]);
 
-  useEffect(() => {
-    if (state.success) {
-      form.reset();
-      formRef.current?.reset();
-    }
-  }, [state.success, form]);
 
-  return (
-    <div>
-      {state.success ? (
-        <Alert variant="default" className="bg-green-50 border-green-200 dark:bg-green-950 dark:border-green-800">
-            <CheckCircle className="h-4 w-4 text-green-600" />
-            <AlertTitle className="text-green-800 dark:text-green-300">Success!</AlertTitle>
-            <AlertDescription className="text-green-700 dark:text-green-400">
-                {state.message}
-            </AlertDescription>
-        </Alert>
-      ) : (
-        <>
-            {state.message && !state.success && (
-                <Alert variant="destructive" className="mb-6">
-                    <AlertTitle>Error</AlertTitle>
-                    <AlertDescription>
-                        {state.message}
-                    </AlertDescription>
-                </Alert>
-            )}
-            <Form {...form}>
-            <form
-                ref={formRef}
-                action={formAction}
-                className="space-y-8"
-            >
-                <input type="hidden" name="n8nWebhookUrl" value={webhookUrl} />
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                <FormField
-                    control={form.control}
-                    name="name"
-                    render={({ field }) => (
-                    <FormItem>
-                        <FormLabel>Full Name</FormLabel>
-                        <FormControl>
-                        <Input placeholder="John Doe" {...field} />
-                        </FormControl>
-                        <FormMessage>{state.errors?.name}</FormMessage>
-                    </FormItem>
-                    )}
-                />
-                <FormField
-                    control={form.control}
-                    name="email"
-                    render={({ field }) => (
-                    <FormItem>
-                        <FormLabel>Email Address</FormLabel>
-                        <FormControl>
-                        <Input placeholder="you@example.com" {...field} />
-                        </FormControl>
-                        <FormMessage>{state.errors?.email}</FormMessage>
-                    </FormItem>
-                    )}
-                />
+    const handleSubmit = (e: React.FormEvent) => {
+        e.preventDefault();
+        
+        const recipient = 'savieroyal1@gmail.com';
+        const subject = `Catering Consultation Request – ${fullName}`;
+        const body = `
+A new consultation request has been submitted.
+
+--- Client Details ---
+Full Name: ${fullName}
+Phone Number: ${phone}
+Email Address: ${email}
+
+--- Event Details ---
+Event Type: ${eventType}
+Event Date: ${eventDate ? format(eventDate, 'PPP') : 'Not specified'}
+Event Location: ${location}
+Number of Guests: ${guestCount}
+
+--- Additional Message ---
+${message || "No additional message provided."}
+        `;
+        
+        const mailtoLink = `mailto:${recipient}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body.trim())}`;
+        
+        if (isClient) {
+            window.location.href = mailtoLink;
+        }
+    };
+
+    return (
+        <form onSubmit={handleSubmit} className="space-y-8">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="space-y-2">
+                    <Label htmlFor="fullName">Full Name</Label>
+                    <Input id="fullName" value={fullName} onChange={e => setFullName(e.target.value)} placeholder="John Doe" required />
                 </div>
-                
-                 <FormField
-                    control={form.control}
-                    name="phone"
-                    render={({ field }) => (
-                    <FormItem>
-                        <FormLabel>Phone Number</FormLabel>
-                        <FormControl>
-                        <Input placeholder="0712 345 678" {...field} />
-                        </FormControl>
-                        <FormMessage>{state.errors?.phone}</FormMessage>
-                    </FormItem>
-                    )}
-                />
+                <div className="space-y-2">
+                    <Label htmlFor="phone">Phone Number</Label>
+                    <Input id="phone" value={phone} onChange={e => setPhone(e.target.value)} placeholder="e.g., 0712 345 678" required />
+                </div>
+            </div>
+            
+            <div className="space-y-2">
+                <Label htmlFor="email">Email Address</Label>
+                <Input id="email" type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="you@example.com" required />
+            </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                <FormField
-                    control={form.control}
-                    name="eventDate"
-                    render={({ field }) => (
-                    <FormItem className="flex flex-col">
-                        <FormLabel>Event Date</FormLabel>
-                        <Input type="hidden" name="eventDate" value={field.value ? format(field.value, 'yyyy-MM-dd') : ''} />
-                        <Popover>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                 <div className="space-y-2">
+                    <Label htmlFor="eventType">Event Type</Label>
+                    <Select onValueChange={setEventType} value={eventType}>
+                        <SelectTrigger id="eventType">
+                            <SelectValue placeholder="Select an event type" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            {eventTypes.map(type => <SelectItem key={type} value={type}>{type}</SelectItem>)}
+                        </SelectContent>
+                    </Select>
+                </div>
+                <div className="space-y-2">
+                    <Label htmlFor="eventDate">Event Date</Label>
+                    <Popover>
                         <PopoverTrigger asChild>
-                            <FormControl>
                             <Button
+                                id="eventDate"
                                 variant={'outline'}
                                 className={cn(
-                                'w-full pl-3 text-left font-normal',
-                                !field.value && 'text-muted-foreground'
+                                'w-full justify-start text-left font-normal',
+                                !eventDate && 'text-muted-foreground'
                                 )}
                             >
-                                {field.value ? (
-                                format(field.value, 'PPP')
-                                ) : (
-                                <span>Pick a date</span>
-                                )}
-                                <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                                <CalendarIcon className="mr-2 h-4 w-4" />
+                                {eventDate ? format(eventDate, 'PPP') : <span>Pick a date</span>}
                             </Button>
-                            </FormControl>
                         </PopoverTrigger>
-                        <PopoverContent className="w-auto p-0" align="start">
+                        <PopoverContent className="w-auto p-0">
                             <Calendar
-                            mode="single"
-                            selected={field.value}
-                            onSelect={field.onChange}
-                            disabled={(date) => date < new Date() || date < new Date('1900-01-01')}
-                            initialFocus
+                                mode="single"
+                                selected={eventDate}
+                                onSelect={setEventDate}
+                                initialFocus
                             />
                         </PopoverContent>
-                        </Popover>
-                        <FormMessage>{state.errors?.eventDate}</FormMessage>
-                    </FormItem>
-                    )}
-                />
-                <FormField
-                    control={form.control}
-                    name="location"
-                    render={({ field }) => (
-                    <FormItem>
-                        <FormLabel>Event Location / Venue</FormLabel>
-                        <FormControl>
-                        <Input placeholder="e.g., The Grand Hall, Cityville" {...field} />
-                        </FormControl>
-                        <FormMessage>{state.errors?.location}</FormMessage>
-                    </FormItem>
-                    )}
-                />
+                    </Popover>
                 </div>
+            </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                 <FormField
-                    control={form.control}
-                    name="guestCount"
-                    render={({ field }) => (
-                    <FormItem>
-                        <FormLabel>Number of Guests</FormLabel>
-                        <FormControl>
-                        <Input type="number" placeholder="50" {...field} />
-                        </FormControl>
-                        <FormMessage>{state.errors?.guestCount}</FormMessage>
-                    </FormItem>
-                    )}
-                />
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="space-y-2">
+                    <Label htmlFor="location">Event Location</Label>
+                    <Input id="location" value={location} onChange={e => setLocation(e.target.value)} placeholder="e.g., Nairobi" required />
                 </div>
-                
-                <FormField
-                    control={form.control}
-                    name="services"
-                    render={() => (
-                        <FormItem>
-                        <div className="mb-4">
-                            <FormLabel className="text-base">Services Needed</FormLabel>
-                            <FormDescription>
-                            Select all the services you are interested in.
-                            </FormDescription>
-                        </div>
-                        <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                            {allServices.map((item) => (
-                            <FormField
-                                key={item.id}
-                                control={form.control}
-                                name="services"
-                                render={({ field }) => {
-                                return (
-                                    <FormItem
-                                    key={item.id}
-                                    className="flex flex-row items-start space-x-3 space-y-0"
-                                    >
-                                    <FormControl>
-                                        <Checkbox
-                                        name="services"
-                                        value={item.id}
-                                        checked={field.value?.includes(item.id)}
-                                        onCheckedChange={(checked) => {
-                                            return checked
-                                            ? field.onChange([...(field.value || []), item.id])
-                                            : field.onChange(
-                                                field.value?.filter(
-                                                (value) => value !== item.id
-                                                )
-                                            );
-                                        }}
-                                        />
-                                    </FormControl>
-                                    <FormLabel className="font-normal">
-                                        {item.label}
-                                    </FormLabel>
-                                    </FormItem>
-                                );
-                                }}
-                            />
-                            ))}
-                        </div>
-                        <FormMessage />
-                        </FormItem>
-                    )}
-                />
+                <div className="space-y-2">
+                    <Label htmlFor="guestCount">Number of Guests</Label>
+                    <Input id="guestCount" type="number" value={guestCount} onChange={e => setGuestCount(e.target.value)} placeholder="e.g., 50" required />
+                </div>
+            </div>
 
-                <FormField
-                    control={form.control}
-                    name="specialRequests"
-                    render={({ field }) => (
-                        <FormItem>
-                        <FormLabel>Special Requests</FormLabel>
-                        <FormControl>
-                            <Textarea
-                            placeholder="Tell us about any dietary restrictions, allergies, or other special requirements."
-                            className="resize-none"
-                            {...field}
-                            />
-                        </FormControl>
-                        <FormMessage />
-                        </FormItem>
-                    )}
-                />
-
-                <SubmitButton />
-            </form>
-            </Form>
-        </>
-      )}
-    </div>
-  );
+            <div className="space-y-2">
+                <Label htmlFor="message">Additional Message</Label>
+                <Textarea id="message" value={message} onChange={e => setMessage(e.target.value)} placeholder="Tell us more about your needs, dietary restrictions, etc." />
+            </div>
+            
+            <div className="text-center">
+                 <Button type="submit" className="w-full">
+                    Submit Consultation Request
+                </Button>
+                 <p className="text-xs text-muted-foreground mt-3">
+                    By clicking submit, your default email application will open with a pre-filled message for you to send.
+                </p>
+            </div>
+        </form>
+    );
 }
