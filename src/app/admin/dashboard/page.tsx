@@ -17,7 +17,7 @@ import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { serviceCategories } from "@/lib/data";
 
 const allStaticServices = serviceCategories.flatMap(category => 
-    category.services.map(service => ({...service, category: category.title}))
+    category.services.map(service => ({...service, id: service.title.toLowerCase().replace(/ /g, '-'), category: category.title}))
 );
 
 const n8nSchema = z.object({
@@ -287,10 +287,10 @@ export default function SiteManagerPage() {
                 <Card className="bg-white border-peach-200 shadow-md">
                     <CardHeader>
                         <CardTitle className="font-headline text-2xl text-gold-600">
-                            {editingServiceIndex !== null ? 'Edit Service' : 'Service Catalog'}
+                            {editingServiceIndex !== null ? 'Edit Service' : 'Add a New Service'}
                         </CardTitle>
                         <CardDescription>
-                            {editingServiceIndex !== null ? 'Update the details for this service.' : 'Add, view, and remove business offerings.'}
+                            {editingServiceIndex !== null ? 'Update the details for this service.' : 'Add a new offering to your catalog.'}
                         </CardDescription>
                     </CardHeader>
                     <CardContent>
@@ -341,28 +341,6 @@ export default function SiteManagerPage() {
                                 )}
                             </div>
                         </form>
-                         <h4 className="font-headline text-lg mb-4 border-t border-peach-200 pt-6">Live Registry</h4>
-                        <div className="space-y-3">
-                           {isClient && services.map((service, index) => (
-                               <div key={index} className="flex items-center justify-between p-3 bg-peach-50 rounded-lg">
-                                   <div className="flex items-center gap-3">
-                                       <Image src={service.imageUrl as string} alt={service.title} width={40} height={40} className="rounded-md object-cover" />
-                                       <div className="flex flex-col">
-                                            <span className="font-medium">{service.title}</span>
-                                            <span className="text-sm text-muted-foreground">{service.category}</span>
-                                       </div>
-                                   </div>
-                                   <div className="flex gap-2">
-                                       <Button variant="ghost" size="icon" onClick={() => handleEditService(index)}>
-                                           <Edit className="h-4 w-4 text-blue-500"/>
-                                       </Button>
-                                       <Button variant="ghost" size="icon" onClick={() => deleteService(index)}>
-                                           <Trash2 className="h-4 w-4 text-red-500"/>
-                                       </Button>
-                                   </div>
-                               </div>
-                           ))}
-                        </div>
                     </CardContent>
                 </Card>
             </div>
@@ -430,11 +408,42 @@ export default function SiteManagerPage() {
                         </div>
                     </CardContent>
                 </Card>
+                <Card className="bg-white border-peach-200 shadow-md">
+                    <CardHeader>
+                         <CardTitle className="font-headline text-2xl text-gold-600">
+                            Service Catalog
+                        </CardTitle>
+                        <CardDescription>
+                            Manage all services currently displayed on the services page.
+                        </CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <div className="space-y-3">
+                           {isClient && services.map((service, index) => (
+                               <div key={index} className="flex items-center justify-between p-3 bg-peach-50 rounded-lg">
+                                   <div className="flex items-center gap-3">
+                                       <Image src={service.imageUrl as string} alt={service.title} width={40} height={40} className="rounded-md object-cover" />
+                                       <div className="flex flex-col">
+                                            <span className="font-medium">{service.title}</span>
+                                            <span className="text-sm text-muted-foreground">{service.category}</span>
+                                       </div>
+                                   </div>
+                                   <div className="flex gap-2">
+                                       <Button variant="ghost" size="icon" onClick={() => handleEditService(index)}>
+                                           <Edit className="h-4 w-4 text-blue-500"/>
+                                       </Button>
+                                       <Button variant="ghost" size="icon" onClick={() => deleteService(index)}>
+                                           <Trash2 className="h-4 w-4 text-red-500"/>
+                                       </Button>
+                                   </div>
+                               </div>
+                           ))}
+                        </div>
+                    </CardContent>
+                </Card>
             </div>
         </div>
       </div>
     </div>
   );
 }
-
-    
