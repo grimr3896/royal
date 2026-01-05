@@ -1,4 +1,3 @@
-
 'use client';
 
 import Link from 'next/link';
@@ -16,9 +15,9 @@ const baseNavItems: NavItem[] = [
   { title: 'Services', href: '/services' },
   { title: 'Gallery', href: '/gallery' },
   { title: 'About & Contact', href: '/about-contact' },
-  { title: 'Book Now', href: '/booking', isButton: true },
 ];
 
+const bookNowItem: NavItem = { title: 'Book Now', href: '/booking', isButton: true };
 const portalNavItem: NavItem = { title: 'Portal', href: '/admin/dashboard' };
 
 
@@ -26,18 +25,24 @@ export function Header() {
   const pathname = usePathname();
   const { isUnlocked, setUnlocked } = usePortal();
   const [isSheetOpen, setSheetOpen] = useState(false);
-  
-  const isPortalPage = pathname === portalNavItem.href;
-  const showPortalTab = isUnlocked && isPortalPage;
-  
-  const navItems = showPortalTab ? [...baseNavItems.slice(0, -1), portalNavItem, baseNavItems.slice(-1)[0]] : baseNavItems;
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
 
   // Auto-lock feature: Lock the portal if we navigate away from it.
   useEffect(() => {
-    if (isUnlocked && !isPortalPage) {
+    if (isUnlocked && pathname !== portalNavItem.href) {
         setUnlocked(false);
     }
-  }, [isUnlocked, isPortalPage, setUnlocked]);
+  }, [isUnlocked, pathname, setUnlocked]);
+  
+  const showPortalTab = isClient && isUnlocked && pathname === portalNavItem.href;
+  
+  const navItems = showPortalTab 
+    ? [...baseNavItems, portalNavItem, bookNowItem]
+    : [...baseNavItems, bookNowItem];
 
   const closeSheet = () => setSheetOpen(false);
 
