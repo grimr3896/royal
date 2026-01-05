@@ -1,7 +1,7 @@
 
-import type { ServiceCategory, Package, Testimonial, GalleryImage, Booking } from '@/lib/types';
+import type { ServiceCategory, Package, Testimonial } from '@/lib/types';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
-import { Briefcase, Cake, GlassWater, Heart, Home, PartyPopper, Tent, UtensilsCrossed, Users, Wind, Flower, Award, Lightbulb } from 'lucide-react';
+import { Briefcase, Cake, GlassWater, Heart, PartyPopper, Tent, UtensilsCrossed, Users, Award, Flower, Lightbulb } from 'lucide-react';
 
 export const serviceCategories: ServiceCategory[] = [
   {
@@ -13,14 +13,15 @@ export const serviceCategories: ServiceCategory[] = [
         description: 'Create a memorable dining experience for your special day with our elegant menus and impeccable service.',
         eventTypes: 'Weddings, Receptions, Rehearsal Dinners',
         icon: Heart,
-        image: PlaceHolderImages.find(p => p.id === 'service-wedding')?.imageUrl ?? '',
+        imageUrl: PlaceHolderImages.find(p => p.id === 'service-wedding')?.imageUrl ?? '',
         imageHint: 'wedding reception',
       },
       {
         title: 'Funeral Catering',
         description: 'Providing respectful and discreet catering services to honor your loved ones during times of remembrance.',
         eventTypes: 'Memorial Services, Wakes, Receptions',
-        image: PlaceHolderImages.find(p => p.id === 'service-funeral')?.imageUrl ?? '',
+        icon: Heart,
+        imageUrl: PlaceHolderImages.find(p => p.id === 'service-funeral')?.imageUrl ?? '',
         imageHint: 'quiet gathering',
       },
       {
@@ -28,7 +29,7 @@ export const serviceCategories: ServiceCategory[] = [
         description: 'Professional catering for business meetings, conferences, and corporate events. Impress your clients and colleagues.',
         eventTypes: 'Conferences, Office Lunches, Holiday Parties',
         icon: Briefcase,
-        image: PlaceHolderImages.find(p => p.id === 'service-corporate')?.imageUrl ?? '',
+        imageUrl: PlaceHolderImages.find(p => p.id === 'service-corporate')?.imageUrl ?? '',
         imageHint: 'business meeting',
       },
       {
@@ -36,7 +37,7 @@ export const serviceCategories: ServiceCategory[] = [
         description: 'From birthday parties to family gatherings, we provide delicious food for any celebration.',
         eventTypes: 'Birthdays, Anniversaries, Graduations',
         icon: PartyPopper,
-        image: PlaceHolderImages.find(p => p.id === 'service-private')?.imageUrl ?? '',
+        imageUrl: PlaceHolderImages.find(p => p.id === 'service-private')?.imageUrl ?? '',
         imageHint: 'family celebration',
       },
       {
@@ -44,7 +45,7 @@ export const serviceCategories: ServiceCategory[] = [
         description: 'Elegant canapés, hors d\'oeuvres, and beverage services for sophisticated cocktail parties and social mixers.',
         eventTypes: 'Mixers, Product Launches, Pre-Dinner Events',
         icon: GlassWater,
-        image: PlaceHolderImages.find(p => p.id === 'gallery-1')?.imageUrl ?? '',
+        imageUrl: PlaceHolderImages.find(p => p.id === 'gallery-1')?.imageUrl ?? '',
         imageHint: 'catered food',
       },
       {
@@ -52,7 +53,7 @@ export const serviceCategories: ServiceCategory[] = [
         description: 'Beautifully crafted dessert tables, custom cakes, and sweet treats to provide a sweet ending to your event.',
         eventTypes: 'Weddings, Birthdays, Special Celebrations',
         icon: Cake,
-        image: PlaceHolderImages.find(p => p.id === 'gallery-7')?.imageUrl ?? '',
+        imageUrl: PlaceHolderImages.find(p => p.id === 'gallery-7')?.imageUrl ?? '',
         imageHint: 'dessert table',
       },
     ],
@@ -66,7 +67,7 @@ export const serviceCategories: ServiceCategory[] = [
         description: 'Our trained and courteous staff will attend to your guests\' needs with professionalism and grace.',
         eventTypes: 'All event types',
         icon: Users,
-        image: PlaceHolderImages.find(p => p.id === 'service-staff')?.imageUrl ?? '',
+        imageUrl: PlaceHolderImages.find(p => p.id === 'service-staff')?.imageUrl ?? '',
         imageHint: 'professional server',
       },
       {
@@ -74,7 +75,7 @@ export const serviceCategories: ServiceCategory[] = [
         description: 'We handle the complete setup of dining tables and ensure timely clearing to maintain a pristine environment.',
         eventTypes: 'Seated Dinners, Receptions',
         icon: UtensilsCrossed,
-        image: PlaceHolderImages.find(p => p.id === 'hero-main')?.imageUrl ?? '',
+        imageUrl: PlaceHolderImages.find(p => p.id === 'hero-main')?.imageUrl ?? '',
         imageHint: 'event table',
       },
       {
@@ -82,7 +83,7 @@ export const serviceCategories: ServiceCategory[] = [
         description: 'Expert management of buffet stations to ensure food is always fresh, accessible, and beautifully presented.',
         eventTypes: 'Buffet-style Events, Conferences',
         icon: UtensilsCrossed,
-        image: PlaceHolderImages.find(p => p.id === 'gallery-5')?.imageUrl ?? '',
+        imageUrl: PlaceHolderImages.find(p => p.id === 'gallery-4')?.imageUrl ?? '',
         imageHint: 'buffet spread',
       },
       {
@@ -90,7 +91,7 @@ export const serviceCategories: ServiceCategory[] = [
         description: 'On-site coordination to manage vendors, timelines, and logistics, ensuring your event unfolds flawlessly.',
         eventTypes: 'Large-scale events, Weddings, Conferences',
         icon: Award,
-        image: PlaceHolderImages.find(p => p.id === 'about-team')?.imageUrl ?? '',
+        imageUrl: PlaceHolderImages.find(p => p.id === 'about-team')?.imageUrl ?? '',
         imageHint: 'catering team',
       },
     ],
@@ -104,7 +105,7 @@ export const serviceCategories: ServiceCategory[] = [
         description: 'High-quality tents and marquees for outdoor events, providing shelter and a defined space for your celebration.',
         eventTypes: 'Outdoor Weddings, Garden Parties, Festivals',
         icon: Tent,
-        image: PlaceHolderImages.find(p => p.id === 'gallery-6')?.imageUrl ?? '',
+        imageUrl: PlaceHolderImages.find(p => p.id === 'gallery-6')?.imageUrl ?? '',
         imageHint: 'event tent',
       },
       {
@@ -112,7 +113,7 @@ export const serviceCategories: ServiceCategory[] = [
         description: 'Beautiful linens, chair covers, and centerpieces to match your event\'s theme and color scheme.',
         eventTypes: 'All event types',
         icon: Flower,
-        image: PlaceHolderImages.find(p => p.id === 'gallery-3')?.imageUrl ?? '',
+        imageUrl: PlaceHolderImages.find(p => p.id === 'gallery-3')?.imageUrl ?? '',
         imageHint: 'table decoration',
       },
       {
@@ -120,7 +121,7 @@ export const serviceCategories: ServiceCategory[] = [
         description: 'Stunning floral arrangements and complete theme execution to create a captivating atmosphere for your guests.',
         eventTypes: 'Weddings, Themed Parties, Corporate Galas',
         icon: Flower,
-        image: PlaceHolderImages.find(p => p.id === 'gallery-8')?.imageUrl ?? '',
+        imageUrl: PlaceHolderImages.find(p => p.id === 'gallery-8')?.imageUrl ?? '',
         imageHint: 'floral centerpiece',
       },
        {
@@ -128,7 +129,7 @@ export const serviceCategories: ServiceCategory[] = [
         description: 'Creative lighting solutions, from string lights to uplighting, to set the perfect mood for your event.',
         eventTypes: 'Evening Events, Weddings, Parties',
         icon: Lightbulb,
-        image: PlaceHolderImages.find(p => p.id === 'service-decoration')?.imageUrl ?? '',
+        imageUrl: PlaceHolderImages.find(p => p.id === 'service-decoration')?.imageUrl ?? '',
         imageHint: 'event decor',
       },
     ],
@@ -140,7 +141,7 @@ export const packages: Package[] = [
     title: 'The Wedding Package',
     description: 'An all-inclusive package for a perfect wedding celebration.',
     guestCount: '50-200 guests',
-    image: PlaceHolderImages.find(p => p.id === 'service-wedding')?.imageUrl ?? '',
+    imageUrl: PlaceHolderImages.find(p => p.id === 'service-wedding')?.imageUrl ?? '',
     features: [
       '3-Course Plated Dinner or Premium Buffet',
       'Full Serving Staff & Buffet Management',
@@ -153,7 +154,7 @@ export const packages: Package[] = [
     title: 'The Funeral Package',
     description: 'A respectful and comprehensive service for memorial gatherings.',
     guestCount: '30-150 guests',
-    image: PlaceHolderImages.find(p => p.id === 'service-funeral')?.imageUrl ?? '',
+    imageUrl: PlaceHolderImages.find(p => p.id === 'service-funeral')?.imageUrl ?? '',
     features: [
       'Hot & Cold Buffet Selection',
       'Discreet and Professional Staff',
@@ -166,7 +167,7 @@ export const packages: Package[] = [
     title: 'The Corporate Package',
     description: 'Professional and efficient catering for your business events.',
     guestCount: '20-500 guests',
-    image: PlaceHolderImages.find(p => p.id === 'service-corporate')?.imageUrl ?? '',
+    imageUrl: PlaceHolderImages.find(p => p.id === 'service-corporate')?.imageUrl ?? '',
     features: [
       'Working Lunch Boxes or Buffet',
       'All-day Coffee, Tea & Pastries',
@@ -197,7 +198,3 @@ export const testimonials: Testimonial[] = [
     avatar: PlaceHolderImages.find(p => p.id === 'avatar-2')?.imageUrl ?? '',
   },
 ];
-
-export const galleryImages: GalleryImage[] = PlaceHolderImages.filter(p => p.id.startsWith('gallery-'));
-
-    

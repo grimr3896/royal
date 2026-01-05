@@ -51,11 +51,6 @@
       "imageHint": "catered food"
     },
     {
-      "id": "gallery-5",
-      "imageUrl": "https://images.unsplash.com/photo-1542866755-10373d368997?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxidWZmZXQlMjBzcHJlYWR8ZW58MHx8fHwxNzY2OTEzODE5fDA&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "buffet spread"
-    },
-    {
       "id": "gallery-6",
       "imageUrl": "https://images.unsplash.com/photo-1568463345378-126252a55928?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxldmVudCUyMHRlbnR8ZW58MHx8fHwxNzY2OTEzODE5fDA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "event tent"
