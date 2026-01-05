@@ -9,25 +9,25 @@
     {
       "id": "about-team",
       "description": "Two professional chefs working together.",
-      "imageUrl": "https://images.unsplash.com/photo-1577219491135-ce391730fb2c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxjaGVmc3xlbnwwfHx8fDE3NjY5MTQwNTN8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "https://images.unsplash.com/photo-1621989013282-b3c864a1361b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxhZnJpY2FuJTIwY2hlZnN8ZW58MHx8fHwxNzY4NzQ5OTM1fDA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "chefs cooking"
     },
     {
       "id": "avatar-1",
-      "description": "A smiling client.",
-      "imageUrl": "https://images.unsplash.com/photo-1531123414780-f74242c2b052?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8cGVyc29uJTIwcG9ydHJhaXR8ZW58MHx8fHwxNzY2ODY5ODYzfDA&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "person portrait"
+      "description": "A smiling African couple.",
+      "imageUrl": "https://images.unsplash.com/photo-1538642421382-b7f1b95b5a74?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxhZnJpY2FuJTIwY291cGxlfGVufDB8fHx8MTc2ODc1MDIzMHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "african couple"
     },
     {
       "id": "avatar-2",
-      "description": "Another smiling client.",
-      "imageUrl": "https://images.unsplash.com/photo-1592621385612-4d7129426394?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHx3b21hbiUyMHNtaWxpbmd8ZW58MHx8fHwxNzY2ODMwNzc4fDA&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "woman smiling"
+      "description": "An elegant, older African woman.",
+      "imageUrl": "https://images.unsplash.com/photo-1623583991194-52613aa1618c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxlbGRlcmx5JTIwYWZyaWNhbiUyMHdvbWFufGVufDB8fHx8MTc2ODc1MDIzMHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "woman portrait"
     },
     {
       "id": "avatar-3",
-      "description": "A happy event organizer.",
-      "imageUrl": "https://images.unsplash.com/photo-1560250097-0b93528c311a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxtYW4lMjBwb3J0cmFpdHxlbnwwfHx8fDE3NjY4ODE2NTl8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "description": "A professional African man in business attire.",
+      "imageUrl": "https://images.unsplash.com/photo-1596075780750-8124911472b2?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxhZnJpY2FuJTIwbWFufGVufDB8fHx8MTc2ODc1MDIzMHww&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "man portrait"
     },
     {
@@ -47,7 +47,7 @@
     },
     {
       "id": "gallery-4",
-      "imageUrl": "https://images.unsplash.com/photo-1739440426771-8265663f8899?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxjYXRlcmVkJTIwZm9vZHxlbnwwfHx8fDE3NjY5MTM4MTl8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "https://images.unsplash.com/photo-1542866755-10373d368997?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxidWZmZXQlMjBzcHJlYWR8ZW58MHx8fHwxNzY2OTEzODE5fDA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "catered food"
     },
     {

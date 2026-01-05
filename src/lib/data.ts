@@ -178,19 +178,19 @@ export const packages: Package[] = [
 
 export const testimonials: Testimonial[] = [
   {
-    name: 'Sarah & Tom',
+    name: 'Amina & Juma',
     role: 'Wedding Client',
     quote: 'Savie Royal Kitchen made our wedding day absolutely perfect. The food was divine, and the staff was so attentive. Our guests are still talking about the salmon!',
     avatar: PlaceHolderImages.find(p => p.id === 'avatar-1')?.imageUrl ?? '',
   },
   {
-    name: 'David Chen',
+    name: 'David Kimani',
     role: 'Corporate Event Planner',
     quote: 'For our annual conference, we needed reliability and class. Savie Royal Kitchen delivered on both. The setup was professional, and the food was a huge hit. We\'ll be booking them again next year.',
     avatar: PlaceHolderImages.find(p => p.id === 'avatar-3')?.imageUrl ?? '',
   },
   {
-    name: 'The Miller Family',
+    name: 'The Wanjiku Family',
     role: 'Memorial Service',
     quote: 'During a difficult time, the team at Savie Royal Kitchen was incredibly respectful and compassionate. They handled everything with such care, which allowed us to focus on family. We are so grateful.',
     avatar: PlaceHolderImages.find(p => p.id === 'avatar-2')?.imageUrl ?? '',
