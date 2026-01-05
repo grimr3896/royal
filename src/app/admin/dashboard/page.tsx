@@ -414,7 +414,7 @@ export default function SiteManagerPage() {
                             Live Service Registry
                         </CardTitle>
                         <CardDescription>
-                            Manage all services currently displayed on the services page.
+                            This section shows all listed services.
                         </CardDescription>
                     </CardHeader>
                     <CardContent>
@@ -446,4 +446,3 @@ export default function SiteManagerPage() {
       </div>
     </div>
   );
-}
