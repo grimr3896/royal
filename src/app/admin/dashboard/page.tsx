@@ -9,7 +9,7 @@ import { useLocalStorage } from "@/hooks/use-local-storage";
 import type { Service, GalleryImage } from "@/lib/types";
 import Image from "next/image";
 import { Trash2, UploadCloud, File, Edit, X } from "lucide-react";
-import { useForm, SubmitHandler } from "react-hook-form";
+import { useForm, SubmitHandler, useFieldArray } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { useState, useEffect } from "react";
@@ -42,10 +42,44 @@ const heroImageSchema = z.object({
     image: z.any().refine(fileList => fileList.length > 0, "Image is required."),
 });
 
+const aboutPageSchema = z.object({
+    story: z.object({
+        supertitle: z.string().min(1),
+        title: z.string().min(1),
+        subtitle: z.string().min(1),
+        paragraph1: z.string().min(1),
+        paragraph2: z.string().min(1),
+        imageUrl: z.string().url().optional(),
+        image: z.any().optional(),
+    }),
+    values: z.object({
+        supertitle: z.string().min(1),
+        subtitle: z.string().min(1),
+        items: z.array(z.object({
+            icon: z.string().min(1),
+            title: z.string().min(1),
+            description: z.string().min(1),
+        }))
+    }),
+    contact: z.object({
+        supertitle: z.string().min(1),
+        subtitle: z.string().min(1),
+        phone1: z.string().min(1),
+        phone2: z.string().min(1),
+        email: z.string().email(),
+        whatsapp1: z.string().min(1),
+        whatsapp2: z.string().min(1),
+        mapImageUrl: z.string().url(),
+        hours: z.array(z.string().min(1))
+    })
+});
+
 type N8nFormInputs = z.infer<typeof n8nSchema>;
 type ServiceFormInputs = z.infer<typeof serviceSchema>;
 type GalleryFormInputs = z.infer<typeof gallerySchema>;
 type HeroImageFormInputs = z.infer<typeof heroImageSchema>;
+type AboutPageInputs = z.infer<typeof aboutPageSchema>;
+
 
 // Helper for image to base64
 const toBase64 = (file: File): Promise<string> => new Promise((resolve, reject) => {
@@ -55,12 +89,49 @@ const toBase64 = (file: File): Promise<string> => new Promise((resolve, reject) 
     reader.onerror = error => reject(error);
 });
 
+const defaultAboutContent = {
+    story: {
+        supertitle: "Our Story",
+        title: "Rooted in Family, Grown with Passion",
+        subtitle: "A tradition of culinary excellence and heartfelt service.",
+        paragraph1: "Savie Royal Kitchen was founded over two decades ago with a simple mission: to bring people together over unforgettable meals. What started in a small family kitchen has blossomed into one of the region's most trusted catering companies, serving everything from joyous weddings to solemn memorials.",
+        paragraph2: "Our founder, guided by generations of family recipes and a passion for hospitality, built this company on the core values of quality, reliability, and respect. Today, we continue that legacy, treating every event as if it were for our own family.",
+        imageUrl: "https://images.unsplash.com/photo-1577219491135-ce391730fb2c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxjaGVmc3xlbnwwfHx8fDE3NjY5MTQwNTN8MA&ixlib=rb-4.1.0&q=80&w=1080",
+    },
+    values: {
+        supertitle: "Our Values",
+        subtitle: "The principles that guide every dish we create and every event we serve.",
+        items: [
+            { icon: "ShieldCheck", title: "Unwavering Reliability", description: "We honor our commitments. Our clients trust us to be there, on time and fully prepared, allowing them to be present for their important moments without worry." },
+            { icon: "Leaf", title: "Commitment to Hygiene", description: "Our kitchens and on-site operations adhere to the strictest hygiene standards. The health and safety of your guests is our paramount concern." },
+            { icon: "Award", title: "Professionalism & Care", description: "Our staff are more than just servers; they are trained professionals who bring a sense of care and respect to every interaction, ensuring a comfortable and welcoming atmosphere." }
+        ]
+    },
+    contact: {
+        supertitle: "Get in Touch",
+        subtitle: "We'd love to hear from you. Whether you have a question about our services or want to start planning your event, we're here to help.",
+        phone1: "0718469682",
+        phone2: "0711665382",
+        email: "contact@savie.com",
+        whatsapp1: "0718469682",
+        whatsapp2: "0711665382",
+        mapImageUrl: "https://picsum.photos/seed/map/1200/800",
+        hours: [
+            "Monday - Friday: 9:00 AM - 6:00 PM",
+            "Saturday: 10:00 AM - 4:00 PM",
+            "Sunday: By Appointment"
+        ]
+    }
+};
+
 
 export default function SiteManagerPage() {
     const [webhookUrl, setWebhookUrl] = useLocalStorage('n8nWebhookUrl', '');
     const [services, setServices] = useLocalStorage<Service[]>('services', allStaticServices);
     const [galleryImages, setGalleryImages] = useLocalStorage<Omit<GalleryImage, 'id'|'imageHint'>&{caption: string}[]>('galleryImages', []);
     const [heroImageUrl, setHeroImageUrl] = useLocalStorage<string | null>('heroImageUrl', null);
+    const [aboutPageContent, setAboutPageContent] = useLocalStorage('aboutPageContent', defaultAboutContent);
+
     
     const [selectedGalleryFileName, setSelectedGalleryFileName] = useState<string | null>(null);
     const [selectedHeroFileName, setSelectedHeroFileName] = useState<string | null>(null);
@@ -100,6 +171,26 @@ export default function SiteManagerPage() {
         watch: watchHero,
         formState: { errors: heroErrors }
     } = useForm<HeroImageFormInputs>({ resolver: zodResolver(heroImageSchema) });
+
+    const {
+        register: registerAbout,
+        control: controlAbout,
+        handleSubmit: handleSubmitAbout,
+        formState: { errors: aboutErrors }
+    } = useForm<AboutPageInputs>({ 
+        resolver: zodResolver(aboutPageSchema), 
+        defaultValues: aboutPageContent 
+    });
+
+    const { fields: valueFields } = useFieldArray({
+        control: controlAbout,
+        name: "values.items",
+    });
+
+    const { fields: hoursFields } = useFieldArray({
+        control: controlAbout,
+        name: "contact.hours",
+    });
 
     const galleryImageFile = watchGallery('image');
     const heroImageFile = watchHero('image');
@@ -166,6 +257,18 @@ export default function SiteManagerPage() {
         resetHeroForm();
         setSelectedHeroFileName(null);
         alert("Hero image updated!");
+    };
+    
+    const onAboutSubmit: SubmitHandler<AboutPageInputs> = async (data) => {
+        const newData = { ...data };
+        if (data.story.image && data.story.image.length > 0) {
+            const imageBase64 = await toBase64(data.story.image[0]);
+            newData.story.imageUrl = imageBase64;
+        }
+        // @ts-ignore
+        delete newData.story.image;
+        setAboutPageContent(newData);
+        alert("About page content updated!");
     };
 
     const deleteService = (index: number) => {
@@ -343,6 +446,109 @@ export default function SiteManagerPage() {
                         </form>
                     </CardContent>
                 </Card>
+
+                 {/* About Page Content Manager */}
+                <Card className="bg-white border-peach-200 shadow-md col-span-1 md:col-span-2">
+                    <CardHeader>
+                        <CardTitle className="font-headline text-2xl text-gold-600">About &amp; Contact Page</CardTitle>
+                        <CardDescription>Manage all content on the About &amp; Contact page.</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <form onSubmit={handleSubmitAbout(onAboutSubmit)} className="space-y-8">
+                            {/* Story Section */}
+                            <div className="space-y-4 p-4 border rounded-lg">
+                                <h3 className="font-headline text-lg text-gold-600">Our Story Section</h3>
+                                <div className="grid grid-cols-2 gap-4">
+                                    <div className="space-y-2">
+                                        <Label>Supertitle</Label>
+                                        <Input {...registerAbout("story.supertitle")} />
+                                    </div>
+                                     <div className="space-y-2">
+                                        <Label>Subtitle</Label>
+                                        <Input {...registerAbout("story.subtitle")} />
+                                    </div>
+                                </div>
+                                <div className="space-y-2">
+                                    <Label>Title</Label>
+                                    <Input {...registerAbout("story.title")} />
+                                </div>
+                                <div className="space-y-2">
+                                    <Label>Paragraph 1</Label>
+                                    <Textarea {...registerAbout("story.paragraph1")} />
+                                </div>
+                                <div className="space-y-2">
+                                    <Label>Paragraph 2</Label>
+                                    <Textarea {...registerAbout("story.paragraph2")} />
+                                </div>
+                                <div className="space-y-2">
+                                    <Label>Image (optional: to replace existing)</Label>
+                                    <Input type="file" accept="image/*" {...registerAbout("story.image")} />
+                                </div>
+                            </div>
+                            
+                            {/* Values Section */}
+                            <div className="space-y-4 p-4 border rounded-lg">
+                                <h3 className="font-headline text-lg text-gold-600">Our Values Section</h3>
+                                <div className="space-y-2">
+                                    <Label>Supertitle</Label>
+                                    <Input {...registerAbout("values.supertitle")} />
+                                </div>
+                                 <div className="space-y-2">
+                                    <Label>Subtitle</Label>
+                                    <Input {...registerAbout("values.subtitle")} />
+                                </div>
+                                <div className="space-y-4">
+                                {valueFields.map((field, index) => (
+                                    <div key={field.id} className="grid grid-cols-3 gap-4 border-t pt-4">
+                                        <div className="space-y-2">
+                                            <Label>Value {index+1} Icon</Label>
+                                            <Input {...registerAbout(`values.items.${index}.icon`)} placeholder="Lucide Icon" />
+                                        </div>
+                                        <div className="space-y-2">
+                                            <Label>Value {index+1} Title</Label>
+                                            <Input {...registerAbout(`values.items.${index}.title`)} />
+                                        </div>
+                                        <div className="space-y-2 col-span-3">
+                                            <Label>Value {index+1} Description</Label>
+                                            <Textarea {...registerAbout(`values.items.${index}.description`)} />
+                                        </div>
+                                    </div>
+                                ))}
+                                </div>
+                            </div>
+
+                             {/* Contact Section */}
+                            <div className="space-y-4 p-4 border rounded-lg">
+                                <h3 className="font-headline text-lg text-gold-600">Contact &amp; Hours Section</h3>
+                                 <div className="space-y-2">
+                                    <Label>Supertitle</Label>
+                                    <Input {...registerAbout("contact.supertitle")} />
+                                </div>
+                                 <div className="space-y-2">
+                                    <Label>Subtitle</Label>
+                                    <Input {...registerAbout("contact.subtitle")} />
+                                </div>
+                                <div className="grid grid-cols-2 gap-4">
+                                    <Input placeholder="Phone 1" {...registerAbout("contact.phone1")} />
+                                    <Input placeholder="Phone 2" {...registerAbout("contact.phone2")} />
+                                    <Input placeholder="Email" {...registerAbout("contact.email")} />
+                                    <Input placeholder="Map Image URL" {...registerAbout("contact.mapImageUrl")} />
+                                    <Input placeholder="WhatsApp 1" {...registerAbout("contact.whatsapp1")} />
+                                    <Input placeholder="WhatsApp 2" {...registerAbout("contact.whatsapp2")} />
+                                </div>
+                                <div className="space-y-2">
+                                    <Label>Business Hours</Label>
+                                    {hoursFields.map((field, index) => (
+                                        <Input key={field.id} {...registerAbout(`contact.hours.${index}` as const)} />
+                                    ))}
+                                </div>
+                            </div>
+                            
+                            <Button type="submit" className="bg-gold-500 hover:bg-gold-600 text-white w-full">Save About Page Content</Button>
+                        </form>
+                    </CardContent>
+                </Card>
+
             </div>
 
             {/* Right Column */}
@@ -446,3 +652,4 @@ export default function SiteManagerPage() {
       </div>
     </div>
   );
+}
