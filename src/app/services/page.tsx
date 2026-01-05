@@ -89,6 +89,7 @@ export default function ServicesPage() {
                 {category.services.map((service, index) => {
                   const Icon = getIcon(service);
                   const imageUrl = service.imageUrl ?? (service as any).image; // compatibility
+                  const serviceId = service.title.toLowerCase().replace(/ /g, '-');
                   return (
                     <Card key={index} className="flex flex-col">
                       <CardHeader>
@@ -124,7 +125,7 @@ export default function ServicesPage() {
                       </CardContent>
                       <div className="p-6 pt-0">
                         <Button asChild className="w-full">
-                          <Link href="/booking">Book This Service</Link>
+                          <Link href={`/booking?service=${serviceId}`}>Book This Service</Link>
                         </Button>
                       </div>
                     </Card>

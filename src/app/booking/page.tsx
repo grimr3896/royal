@@ -1,6 +1,10 @@
 import { BookingForm } from '@/components/booking/BookingForm';
 
-export default function BookingPage() {
+export default function BookingPage({
+  searchParams,
+}: {
+  searchParams: { service?: string };
+}) {
   return (
     <div className="bg-secondary">
       <div className="container mx-auto max-w-4xl py-16 px-4 sm:px-6 lg:py-24 lg:px-8">
@@ -14,7 +18,7 @@ export default function BookingPage() {
         </div>
 
         <div className="mt-16 bg-background p-8 rounded-lg shadow-lg">
-          <BookingForm />
+          <BookingForm selectedService={searchParams.service} />
         </div>
       </div>
     </div>

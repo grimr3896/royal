@@ -59,7 +59,7 @@ function SubmitButton() {
   );
 }
 
-export function BookingForm() {
+export function BookingForm({ selectedService }: { selectedService?: string }) {
   const formRef = useRef<HTMLFormElement>(null);
   const initialState: FormState = { message: '', success: false };
   const [state, formAction] = useActionState(requestQuote, initialState);
@@ -73,7 +73,7 @@ export function BookingForm() {
       phone: '',
       location: '',
       guestCount: 50,
-      services: [],
+      services: selectedService ? [selectedService] : [],
       specialRequests: '',
     },
   });
