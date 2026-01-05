@@ -135,9 +135,9 @@ export default function SiteManagerPage() {
     const [services, setServices] = useLocalStorage<Service[]>('services', allStaticServices);
     const [galleryImages, setGalleryImages] = useLocalStorage<Omit<GalleryImage, 'id'|'imageHint'>&{caption: string}[]>('galleryImages', []);
     
-    const [heroImageUrl, setHeroImageUrl] = useLocalStorage<string | null>('heroImageUrl', null);
-    const [promiseImageUrl, setPromiseImageUrl] = useLocalStorage<string | null>('promiseImageUrl', null);
-    const [servicesImageUrl, setServicesImageUrl] = useLocalStorage<string | null>('servicesImageUrl', null);
+    const [heroImageUrl, setHeroImageUrl] = useLocalStorage<string | null>('heroImageUrl', PlaceHolderImages.find(p => p.id === 'hero-main')?.imageUrl ?? null);
+    const [promiseImageUrl, setPromiseImageUrl] = useLocalStorage<string | null>('promiseImageUrl', PlaceHolderImages.find(p => p.id === 'promise-section')?.imageUrl ?? null);
+    const [servicesImageUrl, setServicesImageUrl] = useLocalStorage<string | null>('servicesImageUrl', PlaceHolderImages.find(p => p.id === 'services-overview-section')?.imageUrl ?? null);
     
     const [aboutPageContent, setAboutPageContent] = useLocalStorage('aboutPageContent', defaultAboutContent);
 
@@ -317,11 +317,6 @@ export default function SiteManagerPage() {
         resetServiceForm();
     };
 
-    const defaultHeroImage = PlaceHolderImages.find(p => p.id === 'hero-main');
-    const defaultPromiseImage = PlaceHolderImages.find(p => p.id === 'promise-section');
-    const defaultServicesImage = PlaceHolderImages.find(p => p.id === 'services-overview-section');
-
-
   return (
     <div className="bg-white text-gray-800">
       <div className="container mx-auto max-w-7xl py-16 px-4 sm:px-6 lg:py-24 lg:px-8">
@@ -348,27 +343,27 @@ export default function SiteManagerPage() {
                         <form onSubmit={handleSubmitSiteImages(onSiteImagesSubmit)} className="space-y-6">
                             <div className="space-y-2">
                                 <Label>Homepage Hero Image</Label>
-                                {isClient && (
+                                {isClient && heroImageUrl && (
                                     <div className="relative w-full aspect-video rounded-lg overflow-hidden border-2 border-peach-200 mb-2">
-                                        <Image src={heroImageUrl ?? defaultHeroImage?.imageUrl ?? ''} alt="Current hero image" fill className="object-cover" />
+                                        <Image src={heroImageUrl} alt="Current hero image" fill className="object-cover" />
                                     </div>
                                 )}
                                 <Input type="file" accept="image/*" {...registerSiteImages("heroImage")} />
                             </div>
                             <div className="space-y-2">
                                 <Label>Promise Section Image</Label>
-                                {isClient && (
+                                {isClient && promiseImageUrl && (
                                     <div className="relative w-full aspect-video rounded-lg overflow-hidden border-2 border-peach-200 mb-2">
-                                        <Image src={promiseImageUrl ?? defaultPromiseImage?.imageUrl ?? ''} alt="Current promise image" fill className="object-cover" />
+                                        <Image src={promiseImageUrl} alt="Current promise image" fill className="object-cover" />
                                     </div>
                                 )}
                                 <Input type="file" accept="image/*" {...registerSiteImages("promiseImage")} />
                             </div>
                             <div className="space-y-2">
                                 <Label>Services Section Image</Label>
-                                {isClient && (
+                                {isClient && servicesImageUrl && (
                                     <div className="relative w-full aspect-video rounded-lg overflow-hidden border-2 border-peach-200 mb-2">
-                                        <Image src={servicesImageUrl ?? defaultServicesImage?.imageUrl ?? ''} alt="Current services image" fill className="object-cover" />
+                                        <Image src={servicesImageUrl} alt="Current services image" fill className="object-cover" />
                                     </div>
                                 )}
                                 <Input type="file" accept="image/*" {...registerSiteImages("servicesImage")} />

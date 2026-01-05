@@ -50,6 +50,9 @@ export default function Home() {
   const promiseImage = isClient && promiseImageUrl ? {imageUrl: promiseImageUrl, description: 'Custom promise image', imageHint: 'chef plating'} : defaultPromiseImage;
   const servicesImage = isClient && servicesImageUrl ? {imageUrl: servicesImageUrl, description: 'Custom services image', imageHint: 'catered food'} : defaultServicesImage;
 
+  if (!isClient) {
+    return null;
+  }
 
   return (
     <div className="flex flex-col min-h-screen">
@@ -153,7 +156,7 @@ export default function Home() {
                         </p>
                     </div>
                     <div className="mt-8 grid grid-cols-1 gap-6">
-                        {isClient && serviceCategoriesToDisplay.length > 0 ? serviceCategoriesToDisplay.slice(0,3).map((category, index) => (
+                        {serviceCategoriesToDisplay.length > 0 ? serviceCategoriesToDisplay.slice(0,3).map((category, index) => (
                             <Card key={index} className="flex flex-col sm:flex-row items-center bg-background/70">
                                 <CardHeader className="p-4">
                                     <CardTitle className="text-base">{category.title}</CardTitle>
