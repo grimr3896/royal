@@ -10,16 +10,26 @@ import { serviceCategories as staticServiceCategories, testimonials } from '@/li
 import { ArrowRight, CheckCircle } from 'lucide-react';
 import { useLocalStorage } from '@/hooks/use-local-storage';
 import type { Service } from '@/lib/types';
+import { useEffect, useState } from 'react';
 
 
 export default function Home() {
-  const heroImage = PlaceHolderImages.find(p => p.id === 'hero-main');
+  const defaultHeroImage = PlaceHolderImages.find(p => p.id === 'hero-main');
+  const [heroImageUrl] = useLocalStorage<string | null>('heroImageUrl', defaultHeroImage?.imageUrl ?? null);
   const [services] = useLocalStorage<Omit<Service, 'id'>[]>('services', []);
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
   
   const serviceCategories = staticServiceCategories.map(cat => ({
       ...cat,
       services: cat.title === 'Catering Services' && services.length > 0 ? services : cat.services
   }));
+  
+  const heroImage = isClient && heroImageUrl ? {imageUrl: heroImageUrl, description: 'Custom hero image', imageHint: 'event table'} : defaultHeroImage;
+
 
   return (
     <div className="flex flex-col min-h-screen">

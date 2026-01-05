@@ -13,6 +13,7 @@ import { useForm, SubmitHandler } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { useState, useEffect } from "react";
+import { PlaceHolderImages } from "@/lib/placeholder-images";
 
 const n8nSchema = z.object({
   webhookUrl: z.string().url({ message: "Please enter a valid n8n webhook URL." }),
@@ -30,9 +31,14 @@ const gallerySchema = z.object({
     image: z.any().refine(fileList => fileList.length > 0, "Image is required."),
 });
 
+const heroImageSchema = z.object({
+    image: z.any().refine(fileList => fileList.length > 0, "Image is required."),
+});
+
 type N8nFormInputs = z.infer<typeof n8nSchema>;
 type ServiceFormInputs = z.infer<typeof serviceSchema>;
 type GalleryFormInputs = z.infer<typeof gallerySchema>;
+type HeroImageFormInputs = z.infer<typeof heroImageSchema>;
 
 // Helper for image to base64
 const toBase64 = (file: File): Promise<string> => new Promise((resolve, reject) => {
@@ -47,7 +53,10 @@ export default function SiteManagerPage() {
     const [webhookUrl, setWebhookUrl] = useLocalStorage('n8nWebhookUrl', '');
     const [services, setServices] = useLocalStorage<Omit<Service, 'id'>[]>('services', []);
     const [galleryImages, setGalleryImages] = useLocalStorage<Omit<GalleryImage, 'id'|'imageHint'>&{caption: string}[]>('galleryImages', []);
-    const [selectedFileName, setSelectedFileName] = useState<string | null>(null);
+    const [heroImageUrl, setHeroImageUrl] = useLocalStorage<string | null>('heroImageUrl', null);
+    
+    const [selectedGalleryFileName, setSelectedGalleryFileName] = useState<string | null>(null);
+    const [selectedHeroFileName, setSelectedHeroFileName] = useState<string | null>(null);
     const [editingServiceIndex, setEditingServiceIndex] = useState<number | null>(null);
     const [isClient, setIsClient] = useState(false);
 
@@ -73,11 +82,20 @@ export default function SiteManagerPage() {
         register: registerGallery,
         handleSubmit: handleSubmitGallery,
         reset: resetGalleryForm,
-        watch,
+        watch: watchGallery,
         formState: { errors: galleryErrors }
     } = useForm<GalleryFormInputs>({ resolver: zodResolver(gallerySchema) });
 
-    const galleryImageFile = watch('image');
+    const {
+        register: registerHero,
+        handleSubmit: handleSubmitHero,
+        reset: resetHeroForm,
+        watch: watchHero,
+        formState: { errors: heroErrors }
+    } = useForm<HeroImageFormInputs>({ resolver: zodResolver(heroImageSchema) });
+
+    const galleryImageFile = watchGallery('image');
+    const heroImageFile = watchHero('image');
 
     const onN8nSubmit: SubmitHandler<N8nFormInputs> = data => {
         setWebhookUrl(data.webhookUrl);
@@ -91,7 +109,6 @@ export default function SiteManagerPage() {
         }
 
         if (editingServiceIndex !== null) {
-            // Update existing service
             const updatedServices = [...services];
             const existingService = updatedServices[editingServiceIndex];
             updatedServices[editingServiceIndex] = {
@@ -99,12 +116,11 @@ export default function SiteManagerPage() {
                 title: data.title,
                 description: data.description,
                 icon: data.icon,
-                imageUrl: imageBase64 ?? existingService.imageUrl, // Keep old image if new one isn't uploaded
+                imageUrl: imageBase64 ?? existingService.imageUrl, 
             };
             setServices(updatedServices);
             setEditingServiceIndex(null);
         } else {
-            // Add new service
             if (!imageBase64) {
                 alert("An image is required to add a new service.");
                 return;
@@ -131,7 +147,15 @@ export default function SiteManagerPage() {
          };
         setGalleryImages([...galleryImages, newImage]);
         resetGalleryForm();
-        setSelectedFileName(null);
+        setSelectedGalleryFileName(null);
+    };
+
+    const onHeroImageSubmit: SubmitHandler<HeroImageFormInputs> = async data => {
+        const imageBase64 = await toBase64(data.image[0]);
+        setHeroImageUrl(imageBase64);
+        resetHeroForm();
+        setSelectedHeroFileName(null);
+        alert("Hero image updated!");
     };
 
     const deleteService = (index: number) => {
@@ -152,13 +176,14 @@ export default function SiteManagerPage() {
         setServiceValue('title', service.title);
         setServiceValue('description', service.description);
         setServiceValue('icon', service.icon as string);
-        // Note: image is not pre-filled for simplicity
     };
     
     const cancelEdit = () => {
         setEditingServiceIndex(null);
         resetServiceForm();
     };
+
+    const defaultHeroImage = PlaceHolderImages.find(p => p.id === 'hero-main');
 
 
   return (
@@ -178,6 +203,56 @@ export default function SiteManagerPage() {
             
             {/* Left Column */}
             <div className="space-y-12">
+                <Card className="bg-white border-peach-200 shadow-md">
+                    <CardHeader>
+                        <CardTitle className="font-headline text-2xl text-gold-600">Site-Wide Imagery</CardTitle>
+                        <CardDescription>Manage key images across the site.</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <form onSubmit={handleSubmitHero(onHeroImageSubmit)} className="space-y-4">
+                            <Label>Homepage Hero Image</Label>
+                             {isClient && (
+                                <div className="relative w-full aspect-video rounded-lg overflow-hidden border-2 border-peach-200 mb-4">
+                                     <Image 
+                                        src={heroImageUrl ?? defaultHeroImage?.imageUrl ?? ''} 
+                                        alt="Current hero image" 
+                                        fill 
+                                        className="object-cover" 
+                                     />
+                                </div>
+                            )}
+                             <div className="flex items-center justify-center w-full">
+                                    <label htmlFor="hero-image-upload" className="flex flex-col items-center justify-center w-full h-32 border-2 border-peach-300 border-dashed rounded-lg cursor-pointer bg-peach-50 hover:bg-peach-100 relative">
+                                        <div className="flex flex-col items-center justify-center pt-5 pb-6">
+                                            <UploadCloud className="w-8 h-8 mb-2 text-gold-500"/>
+                                            <p className="mb-2 text-sm text-gray-500"><span className="font-semibold">Click to upload new hero</span></p>
+                                        </div>
+                                        <Input 
+                                            id="hero-image-upload" 
+                                            type="file" 
+                                            className="opacity-0 absolute inset-0 w-full h-full cursor-pointer"
+                                            accept="image/*" 
+                                            {...registerHero("image", {
+                                                onChange: (e) => {
+                                                    const file = e.target.files?.[0];
+                                                    if(file) setSelectedHeroFileName(file.name);
+                                                }
+                                            })}
+                                         />
+                                    </label>
+                                </div>
+                                {selectedHeroFileName && (
+                                    <div className="mt-2 flex items-center gap-2 text-sm text-gray-600">
+                                        <File className="h-4 w-4" />
+                                        <span>{selectedHeroFileName}</span>
+                                    </div>
+                                )}
+                                {heroErrors.image && <p className="text-sm text-red-600">{(heroErrors.image as any).message}</p>}
+                                <Button type="submit" className="bg-gold-500 hover:bg-gold-600 text-white">Update Hero Image</Button>
+                        </form>
+                    </CardContent>
+                </Card>
+
                 {/* n8n Automation Bridge */}
                 <Card className="bg-white border-peach-200 shadow-md">
                     <CardHeader>
@@ -296,16 +371,16 @@ export default function SiteManagerPage() {
                                             {...registerGallery("image", {
                                                 onChange: (e) => {
                                                     const file = e.target.files?.[0];
-                                                    if(file) setSelectedFileName(file.name);
+                                                    if(file) setSelectedGalleryFileName(file.name);
                                                 }
                                             })}
                                          />
                                     </label>
                                 </div>
-                                {selectedFileName && (
+                                {selectedGalleryFileName && (
                                     <div className="mt-2 flex items-center gap-2 text-sm text-gray-600">
                                         <File className="h-4 w-4" />
-                                        <span>{selectedFileName}</span>
+                                        <span>{selectedGalleryFileName}</span>
                                     </div>
                                 )}
                                 {galleryErrors.image && <p className="text-sm text-red-600">{(galleryErrors.image as any).message}</p>}
