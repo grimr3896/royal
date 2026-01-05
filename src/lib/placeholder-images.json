@@ -87,37 +87,37 @@
     {
       "id": "gallery-dessert",
       "description": "A beautiful dessert table at an event.",
-      "imageUrl": "https://images.unsplash.com/photo-1551024601-bec78aea704b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxkZXNzZXJ0JTIwdGFibGV8ZW58MHx8fHwxNzY2OTEzODE5fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "https://images.unsplash.com/photo-1551024601-bec78aea704b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxkZXNzZXJ0JTIwdGFibGV8ZW58MHx8fHwxNzY2OTEzODE5fDA&ixlibrb-4.1.0&q=80&w=1080",
       "imageHint": "dessert table"
     },
     {
       "id": "gallery-buffet",
       "description": "A wide shot of a buffet spread.",
-      "imageUrl": "https://images.unsplash.com/photo-1542866755-10373d368997?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxidWZmZXQlMjBzcHJlYWR8ZW58MHx8fHwxNzY2OTEzODE5fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "https://images.unsplash.com/photo-1542866755-10373d368997?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxidWZmZXQlMjBzcHJlYWR8ZW58MHx8fHwxNzY2OTEzODE5fDA&ixlib.rb-4.1.0&q=80&w=1080",
       "imageHint": "buffet spread"
     },
     {
       "id": "gallery-tent",
       "description": "A large event tent set up for a party.",
-      "imageUrl": "https://images.unsplash.com/photo-1568494759369-12f518382348?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxldmVudCUyMHRlbnR8ZW58MHx8fHwxNzY2OTEzODE5fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "https://images.unsplash.com/photo-1568494759369-12f518382348?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxldmVudCUyMHRlbnR8ZW58MHx8fHwxNzY2OTEzODE5fDA&ixlib.rb-4.1.0&q=80&w=1080",
       "imageHint": "event tent"
     },
     {
       "id": "gallery-table-decor",
       "description": "A close-up of a beautifully decorated table.",
-      "imageUrl": "https://images.unsplash.com/photo-1569010183177-15a3fb34c672?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxldmVudCUyMHRhYmxlJTIwZGVjb3JhdGlvbnxlbnwwfHx8fDE3NjY5MTM4MTl8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "https://images.unsplash.com/photo-1569010183177-15a3fb34c672?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxldmVudCUyMHRhYmxlJTIwZGVjb3JhdGlvbnxlbnwwfHx8fDE3NjY5MTM4MTl8MA&ixlib.rb-4.1.0&q=80&w=1080",
       "imageHint": "table decoration"
     },
     {
       "id": "gallery-floral",
       "description": "An elegant floral centerpiece on a table.",
-      "imageUrl": "https://images.unsplash.com/photo-1582793926079-9a1599859a72?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxmbG9yYWwlMjBjZW50ZXJwaWVjZXxlbnwwfHx8fDE3NjY5MTM4MTl8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "https://images.unsplash.com/photo-1582793926079-9a1599859a72?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxmbG9yYWwlMjBjZW50ZXJwaWVjZXxlbnwwfHx8fDE3NjY5MTM4MTl8MA&ixlib.rb-4.1.0&q=80&w=1080",
       "imageHint": "floral centerpiece"
     },
     {
       "id": "contact-map",
       "description": "A map showing a location in Nairobi.",
-      "imageUrl": "https://images.unsplash.com/photo-1532154187607-d766ed024aac?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxtYXAlMjBsb2NhdGlvbnxlbnwwfHx8fDE3Njc1MzM0Mjd8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "https://images.unsplash.com/photo-1532154187607-d766ed024aac?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxtYXAlMjBsb2NhdGlvbnxlbnwwfHx8fDE3Njc1MzM0Mjd8MA&ixlib.rb-4.1.0&q=80&w=1080",
       "imageHint": "map location"
     }
   ]

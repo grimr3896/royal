@@ -277,12 +277,10 @@ export default function SiteManagerPage() {
     const onAboutSubmit: SubmitHandler<AboutPageInputs> = async (data) => {
         const newData = { ...data };
         if (data.story.image && data.story.image.length > 0) {
-            const imageBase64 = await toBase64(data.story.image[0]);
-            newData.story.imageUrl = imageBase64;
+            newData.story.imageUrl = await toBase64(data.story.image[0]);
         }
         if (data.contact.mapImage && data.contact.mapImage.length > 0) {
-            const imageBase64 = await toBase64(data.contact.mapImage[0]);
-            newData.contact.mapImageUrl = imageBase64;
+            newData.contact.mapImageUrl = await toBase64(data.contact.mapImage[0]);
         }
         // @ts-ignore
         delete newData.story.image;

@@ -190,14 +190,14 @@ export default function AboutContactPage() {
               </div>
             </div>
             <div className="h-96 w-full rounded-lg overflow-hidden shadow-xl">
-               <Image
-                  src={contact.mapImageUrl ?? ''}
+               {contact.mapImageUrl && (<Image
+                  src={contact.mapImageUrl}
                   alt="Map to Savie Royal Kitchen"
                   width={1200}
                   height={800}
                   className="w-full h-full object-cover"
                   data-ai-hint="map location"
-                />
+                />)}
             </div>
           </div>
         </div>
@@ -206,5 +206,3 @@ export default function AboutContactPage() {
     </div>
   );
 }
-
-    
