@@ -1,3 +1,4 @@
+
 import type { ServiceCategory, Package, Testimonial, GalleryImage, Booking } from '@/lib/types';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Briefcase, Cake, GlassWater, Heart, Home, PartyPopper, Tent, UtensilsCrossed, Users, Wind, Flower, Award, Lightbulb } from 'lucide-react';
@@ -198,3 +199,5 @@ export const testimonials: Testimonial[] = [
 ];
 
 export const galleryImages: GalleryImage[] = PlaceHolderImages.filter(p => p.id.startsWith('gallery-'));
+
+    
