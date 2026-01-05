@@ -14,14 +14,18 @@ import { useEffect, useState } from 'react';
 
 
 export default function Home() {
-  const defaultHeroImage = PlaceHolderImages.find(p => p.id === 'hero-main');
-  const [heroImageUrl] = useLocalStorage<string | null>('heroImageUrl', defaultHeroImage?.imageUrl ?? null);
-  const [services] = useLocalStorage<Service[]>('services', []);
   const [isClient, setIsClient] = useState(false);
+  useEffect(() => { setIsClient(true); }, []);
 
-  useEffect(() => {
-    setIsClient(true);
-  }, []);
+  const defaultHeroImage = PlaceHolderImages.find(p => p.id === 'hero-main');
+  const defaultPromiseImage = PlaceHolderImages.find(p => p.id === 'promise-section');
+  const defaultServicesImage = PlaceHolderImages.find(p => p.id === 'services-overview-section');
+  
+  const [heroImageUrl] = useLocalStorage<string | null>('heroImageUrl', defaultHeroImage?.imageUrl ?? null);
+  const [promiseImageUrl] = useLocalStorage<string | null>('promiseImageUrl', defaultPromiseImage?.imageUrl ?? null);
+  const [servicesImageUrl] = useLocalStorage<string | null>('servicesImageUrl', defaultServicesImage?.imageUrl ?? null);
+  
+  const [services] = useLocalStorage<Service[]>('services', []);
   
   const serviceCategoriesToDisplay = services.reduce((acc, service) => {
     let category = acc.find(c => c.title === service.category);
@@ -42,6 +46,8 @@ export default function Home() {
 
   
   const heroImage = isClient && heroImageUrl ? {imageUrl: heroImageUrl, description: 'Custom hero image', imageHint: 'event table'} : defaultHeroImage;
+  const promiseImage = isClient && promiseImageUrl ? {imageUrl: promiseImageUrl, description: 'Custom promise image', imageHint: 'chef plating'} : defaultPromiseImage;
+  const servicesImage = isClient && servicesImageUrl ? {imageUrl: servicesImageUrl, description: 'Custom services image', imageHint: 'catered food'} : defaultServicesImage;
 
 
   return (
@@ -81,34 +87,55 @@ export default function Home() {
         {/* Our Promise Section */}
         <section className="py-16 md:py-24 bg-background">
           <div className="container max-w-7xl mx-auto px-4">
-            <div className="text-center max-w-3xl mx-auto">
-              <h2 className="text-3xl md:text-4xl font-headline font-bold text-primary">Our Promise to You</h2>
-              <p className="mt-4 text-lg text-muted-foreground">
-                At Savie Royal Kitchen, we understand the importance of your special occasions. We are committed to delivering an experience marked by reliability, hygiene, and unparalleled professionalism.
-              </p>
-            </div>
-            <div className="mt-12 grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
-              <div className="flex flex-col items-center">
-                <div className="flex items-center justify-center h-16 w-16 rounded-full bg-primary/10 text-primary mb-4">
-                  <CheckCircle className="h-8 w-8" />
+            <div className="grid md:grid-cols-2 gap-12 items-center">
+                <div className="relative aspect-square rounded-lg overflow-hidden shadow-lg">
+                    {promiseImage && (
+                        <Image
+                            src={promiseImage.imageUrl}
+                            alt={promiseImage.description}
+                            fill
+                            className="object-cover"
+                            data-ai-hint={promiseImage.imageHint}
+                        />
+                    )}
                 </div>
-                <h3 className="text-xl font-headline font-semibold">Reliability</h3>
-                <p className="mt-2 text-muted-foreground">Punctual, dependable service you can count on, every time.</p>
-              </div>
-              <div className="flex flex-col items-center">
-                <div className="flex items-center justify-center h-16 w-16 rounded-full bg-primary/10 text-primary mb-4">
-                  <CheckCircle className="h-8 w-8" />
+                <div>
+                    <div className="max-w-3xl">
+                        <h2 className="text-3xl md:text-4xl font-headline font-bold text-primary">Our Promise to You</h2>
+                        <p className="mt-4 text-lg text-muted-foreground">
+                            At Savie Royal Kitchen, we understand the importance of your special occasions. We are committed to delivering an experience marked by reliability, hygiene, and unparalleled professionalism.
+                        </p>
+                    </div>
+                    <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-8">
+                        <div className="flex items-start">
+                            <div className="flex-shrink-0 flex items-center justify-center h-12 w-12 rounded-full bg-primary/10 text-primary">
+                                <CheckCircle className="h-6 w-6" />
+                            </div>
+                            <div className="ml-4">
+                                <h3 className="text-lg font-headline font-semibold">Reliability</h3>
+                                <p className="mt-1 text-muted-foreground text-sm">Punctual, dependable service you can count on, every time.</p>
+                            </div>
+                        </div>
+                        <div className="flex items-start">
+                            <div className="flex-shrink-0 flex items-center justify-center h-12 w-12 rounded-full bg-primary/10 text-primary">
+                                <CheckCircle className="h-6 w-6" />
+                            </div>
+                            <div className="ml-4">
+                                <h3 className="text-lg font-headline font-semibold">Hygiene & Professionalism</h3>
+                                <p className="mt-1 text-muted-foreground text-sm">Impeccable standards of cleanliness with a highly-trained, courteous staff.</p>
+                            </div>
+                        </div>
+                        <div className="flex items-start col-span-1 sm:col-span-2">
+                             <div className="flex-shrink-0 flex items-center justify-center h-12 w-12 rounded-full bg-primary/10 text-primary">
+                                <CheckCircle className="h-6 w-6" />
+                            </div>
+                            <div className="ml-4">
+                                <h3 className="text-lg font-headline font-semibold">Attention to Detail</h3>
+                                <p className="mt-1 text-muted-foreground text-sm">From menu planning to venue decoration, we perfect every detail.</p>
+                            </div>
+                        </div>
+                    </div>
                 </div>
-                <h3 className="text-xl font-headline font-semibold">Hygiene & Professionalism</h3>
-                <p className="mt-2 text-muted-foreground">Impeccable standards of cleanliness with a highly-trained, courteous staff.</p>
-              </div>
-              <div className="flex flex-col items-center">
-                <div className="flex items-center justify-center h-16 w-16 rounded-full bg-primary/10 text-primary mb-4">
-                  <CheckCircle className="h-8 w-8" />
-                </div>
-                <h3 className="text-xl font-headline font-semibold">Attention to Detail</h3>
-                <p className="mt-2 text-muted-foreground">From menu planning to venue decoration, we perfect every detail.</p>
-              </div>
             </div>
           </div>
         </section>
@@ -116,28 +143,43 @@ export default function Home() {
         {/* Services Overview */}
         <section className="py-16 md:py-24 bg-secondary">
           <div className="container max-w-7xl mx-auto px-4">
-            <div className="text-center max-w-3xl mx-auto">
-              <h2 className="text-3xl md:text-4xl font-headline font-bold">Our Services</h2>
-              <p className="mt-4 text-lg text-muted-foreground">
-                We offer a comprehensive range of services to make your event unforgettable.
-              </p>
-            </div>
-            <div className="mt-12 grid grid-cols-1 md:grid-cols-3 gap-8">
-              {isClient && serviceCategoriesToDisplay.slice(0,3).map((category, index) => (
-                <Card key={index} className="flex flex-col">
-                  <CardHeader>
-                    <CardTitle>{category.title}</CardTitle>
-                  </CardHeader>
-                  <CardContent className="flex-grow">
-                    <p className="text-muted-foreground">{category.description}</p>
-                  </CardContent>
-                  <CardFooter>
-                    <Button variant="link" asChild className="p-0 h-auto">
-                      <Link href="/services">Learn More <ArrowRight className="ml-2 h-4 w-4" /></Link>
-                    </Button>
-                  </CardFooter>
-                </Card>
-              ))}
+            <div className="grid md:grid-cols-2 gap-12 items-center">
+                 <div className="md:order-2">
+                    <div className="max-w-3xl">
+                        <h2 className="text-3xl md:text-4xl font-headline font-bold">Our Services</h2>
+                        <p className="mt-4 text-lg text-muted-foreground">
+                            We offer a comprehensive range of services to make your event unforgettable.
+                        </p>
+                    </div>
+                    <div className="mt-8 grid grid-cols-1 gap-6">
+                        {isClient && serviceCategoriesToDisplay.slice(0,3).map((category, index) => (
+                            <Card key={index} className="flex flex-col sm:flex-row items-center bg-background/70">
+                                <CardHeader className="p-4">
+                                    <CardTitle className="text-base">{category.title}</CardTitle>
+                                </CardHeader>
+                                <CardContent className="p-4 pt-0 sm:pt-4 flex-grow">
+                                    <p className="text-muted-foreground text-sm">{category.description}</p>
+                                </CardContent>
+                                <CardFooter className="p-4">
+                                    <Button variant="link" asChild className="p-0 h-auto text-sm">
+                                    <Link href="/services">Learn More <ArrowRight className="ml-1 h-3 w-3" /></Link>
+                                    </Button>
+                                </CardFooter>
+                            </Card>
+                        ))}
+                    </div>
+                </div>
+                <div className="relative aspect-square rounded-lg overflow-hidden shadow-lg md:order-1">
+                    {servicesImage && (
+                        <Image
+                            src={servicesImage.imageUrl}
+                            alt={servicesImage.description}
+                            fill
+                            className="object-cover"
+                            data-ai-hint={servicesImage.imageHint}
+                        />
+                    )}
+                </div>
             </div>
           </div>
         </section>
