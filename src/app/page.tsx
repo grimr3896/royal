@@ -153,7 +153,7 @@ export default function Home() {
                         </p>
                     </div>
                     <div className="mt-8 grid grid-cols-1 gap-6">
-                        {isClient && serviceCategoriesToDisplay.slice(0,3).map((category, index) => (
+                        {isClient && serviceCategoriesToDisplay.length > 0 ? serviceCategoriesToDisplay.slice(0,3).map((category, index) => (
                             <Card key={index} className="flex flex-col sm:flex-row items-center bg-background/70">
                                 <CardHeader className="p-4">
                                     <CardTitle className="text-base">{category.title}</CardTitle>
@@ -167,7 +167,22 @@ export default function Home() {
                                     </Button>
                                 </CardFooter>
                             </Card>
-                        ))}
+                        )) : staticServiceCategories.slice(0,3).map((category, index) => (
+                             <Card key={index} className="flex flex-col sm:flex-row items-center bg-background/70">
+                                <CardHeader className="p-4">
+                                    <CardTitle className="text-base">{category.title}</CardTitle>
+                                </CardHeader>
+                                <CardContent className="p-4 pt-0 sm:pt-4 flex-grow">
+                                    <p className="text-muted-foreground text-sm">{category.description}</p>
+                                </CardContent>
+                                <CardFooter className="p-4">
+                                    <Button variant="link" asChild className="p-0 h-auto text-sm">
+                                    <Link href="/services">Learn More <ArrowRight className="ml-1 h-3 w-3" /></Link>
+                                    </Button>
+                                </CardFooter>
+                            </Card>
+                        ))
+                        }
                     </div>
                 </div>
                 <div className="relative aspect-square rounded-lg overflow-hidden shadow-lg md:order-1">

@@ -52,7 +52,7 @@ const defaultAboutContent = {
         email: "contact@savie.com",
         whatsapp1: "0718469682",
         whatsapp2: "0711665382",
-        mapImageUrl: "https://picsum.photos/seed/map/1200/800",
+        mapImageUrl: PlaceHolderImages.find(p => p.id === 'contact-map')?.imageUrl,
         hours: [
             "Monday - Friday: 9:00 AM - 6:00 PM",
             "Saturday: 10:00 AM - 4:00 PM",
