@@ -45,7 +45,7 @@ export const serviceCategories: ServiceCategory[] = [
         description: 'Elegant canapés, hors d\'oeuvres, and beverage services for sophisticated cocktail parties and social mixers.',
         eventTypes: 'Mixers, Product Launches, Pre-Dinner Events',
         icon: GlassWater,
-        imageUrl: PlaceHolderImages.find(p => p.id === 'gallery-1')?.imageUrl ?? '',
+        imageUrl: PlaceHolderImages.find(p => p.id === 'gallery-cocktail')?.imageUrl ?? '',
         imageHint: 'catered food',
       },
       {
@@ -53,7 +53,7 @@ export const serviceCategories: ServiceCategory[] = [
         description: 'Beautifully crafted dessert tables, custom cakes, and sweet treats to provide a sweet ending to your event.',
         eventTypes: 'Weddings, Birthdays, Special Celebrations',
         icon: Cake,
-        imageUrl: PlaceHolderImages.find(p => p.id === 'gallery-7')?.imageUrl ?? '',
+        imageUrl: PlaceHolderImages.find(p => p.id === 'gallery-dessert')?.imageUrl ?? '',
         imageHint: 'dessert table',
       },
     ],
@@ -83,7 +83,7 @@ export const serviceCategories: ServiceCategory[] = [
         description: 'Expert management of buffet stations to ensure food is always fresh, accessible, and beautifully presented.',
         eventTypes: 'Buffet-style Events, Conferences',
         icon: UtensilsCrossed,
-        imageUrl: PlaceHolderImages.find(p => p.id === 'gallery-4')?.imageUrl ?? '',
+        imageUrl: PlaceHolderImages.find(p => p.id === 'gallery-buffet')?.imageUrl ?? '',
         imageHint: 'buffet spread',
       },
       {
@@ -105,7 +105,7 @@ export const serviceCategories: ServiceCategory[] = [
         description: 'High-quality tents and marquees for outdoor events, providing shelter and a defined space for your celebration.',
         eventTypes: 'Outdoor Weddings, Garden Parties, Festivals',
         icon: Tent,
-        imageUrl: PlaceHolderImages.find(p => p.id === 'gallery-6')?.imageUrl ?? '',
+        imageUrl: PlaceHolderImages.find(p => p.id === 'gallery-tent')?.imageUrl ?? '',
         imageHint: 'event tent',
       },
       {
@@ -113,7 +113,7 @@ export const serviceCategories: ServiceCategory[] = [
         description: 'Beautiful linens, chair covers, and centerpieces to match your event\'s theme and color scheme.',
         eventTypes: 'All event types',
         icon: Flower,
-        imageUrl: PlaceHolderImages.find(p => p.id === 'gallery-3')?.imageUrl ?? '',
+        imageUrl: PlaceHolderImages.find(p => p.id === 'gallery-table-decor')?.imageUrl ?? '',
         imageHint: 'table decoration',
       },
       {
@@ -121,7 +121,7 @@ export const serviceCategories: ServiceCategory[] = [
         description: 'Stunning floral arrangements and complete theme execution to create a captivating atmosphere for your guests.',
         eventTypes: 'Weddings, Themed Parties, Corporate Galas',
         icon: Flower,
-        imageUrl: PlaceHolderImages.find(p => p.id === 'gallery-8')?.imageUrl ?? '',
+        imageUrl: PlaceHolderImages.find(p => p.id === 'gallery-floral')?.imageUrl ?? '',
         imageHint: 'floral centerpiece',
       },
        {
@@ -198,3 +198,5 @@ export const testimonials: Testimonial[] = [
     avatar: PlaceHolderImages.find(p => p.id === 'avatar-2')?.imageUrl ?? '',
   },
 ];
+
+    
