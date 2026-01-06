@@ -7,21 +7,21 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
-import { serviceCategories as staticServiceCategories, testimonials } from '@/lib/data';
+import { serviceCategories as staticServiceCategories, testimonials as staticTestimonials } from '@/lib/data';
 import { ArrowRight, CheckCircle } from 'lucide-react';
 import { useLocalStorage } from '@/hooks/use-local-storage';
 import type { Service, ServiceCategory } from '@/lib/types';
 import { useEffect, useState } from 'react';
 
 
+const defaultHeroImage = PlaceHolderImages.find(p => p.id === 'hero-main');
+const defaultPromiseImage = PlaceHolderImages.find(p => p.id === 'promise-section');
+const defaultServicesImage = PlaceHolderImages.find(p => p.id === 'services-overview-section');
+
 export default function Home() {
   const [isClient, setIsClient] = useState(false);
   useEffect(() => { setIsClient(true); }, []);
 
-  const defaultHeroImage = PlaceHolderImages.find(p => p.id === 'hero-main');
-  const defaultPromiseImage = PlaceHolderImages.find(p => p.id === 'promise-section');
-  const defaultServicesImage = PlaceHolderImages.find(p => p.id === 'services-overview-section');
-  
   const [heroImageUrl] = useLocalStorage<string | null>('heroImageUrl', defaultHeroImage?.imageUrl ?? null);
   const [promiseImageUrl] = useLocalStorage<string | null>('promiseImageUrl', defaultPromiseImage?.imageUrl ?? null);
   const [servicesImageUrl] = useLocalStorage<string | null>('servicesImageUrl', defaultServicesImage?.imageUrl ?? null);
@@ -49,9 +49,19 @@ export default function Home() {
   const heroImage = isClient && heroImageUrl ? {imageUrl: heroImageUrl, description: 'Custom hero image', imageHint: 'event table'} : defaultHeroImage;
   const promiseImage = isClient && promiseImageUrl ? {imageUrl: promiseImageUrl, description: 'Custom promise image', imageHint: 'chef plating'} : defaultPromiseImage;
   const servicesImage = isClient && servicesImageUrl ? {imageUrl: servicesImageUrl, description: 'Custom services image', imageHint: 'catered food'} : defaultServicesImage;
+  const testimonials = staticTestimonials;
+
 
   if (!isClient) {
-    return null;
+    // Render a skeleton or a placeholder on the server
+    return (
+        <div className="flex flex-col min-h-screen">
+          <main className="flex-1">
+            <section className="relative h-[60vh] md:h-[80vh] w-full flex items-center justify-center text-center text-white bg-secondary animate-pulse">
+            </section>
+          </main>
+        </div>
+    );
   }
 
   return (
@@ -156,21 +166,7 @@ export default function Home() {
                         </p>
                     </div>
                     <div className="mt-8 grid grid-cols-1 gap-6">
-                        {serviceCategoriesToDisplay.length > 0 ? serviceCategoriesToDisplay.slice(0,3).map((category, index) => (
-                            <Card key={index} className="flex flex-col sm:flex-row items-center bg-background/70">
-                                <CardHeader className="p-4">
-                                    <CardTitle className="text-base">{category.title}</CardTitle>
-                                </CardHeader>
-                                <CardContent className="p-4 pt-0 sm:pt-4 flex-grow">
-                                    <p className="text-muted-foreground text-sm">{category.description}</p>
-                                </CardContent>
-                                <CardFooter className="p-4">
-                                    <Button variant="link" asChild className="p-0 h-auto text-sm">
-                                    <Link href="/services">Learn More <ArrowRight className="ml-1 h-3 w-3" /></Link>
-                                    </Button>
-                                </CardFooter>
-                            </Card>
-                        )) : staticServiceCategories.slice(0,3).map((category, index) => (
+                        {(serviceCategoriesToDisplay.length > 0 ? serviceCategoriesToDisplay : staticServiceCategories).slice(0,3).map((category, index) => (
                              <Card key={index} className="flex flex-col sm:flex-row items-center bg-background/70">
                                 <CardHeader className="p-4">
                                     <CardTitle className="text-base">{category.title}</CardTitle>

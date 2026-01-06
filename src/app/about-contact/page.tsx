@@ -67,12 +67,23 @@ export default function AboutContactPage() {
     const [isClient, setIsClient] = useState(false);
     useEffect(() => setIsClient(true), []);
 
+    
+    const displayContent = isClient ? content : defaultAboutContent;
+    const { story, values, contact } = displayContent;
+    
     if (!isClient) {
-        // Render a placeholder or null on the server
-        return null;
+        // Render a placeholder or null on the server to avoid hydration mismatch
+        return (
+            <div className="bg-background">
+                <div className="container mx-auto max-w-7xl py-16 px-4 sm:px-6 lg:py-24 lg:px-8">
+                    <div className="animate-pulse">
+                        <div className="h-10 bg-muted rounded w-1/3 mx-auto"></div>
+                        <div className="h-6 bg-muted rounded w-1/2 mx-auto mt-4"></div>
+                    </div>
+                </div>
+            </div>
+        );
     }
-
-    const { story, values, contact } = content;
   
     return (
     <div className="bg-background">

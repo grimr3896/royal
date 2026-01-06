@@ -81,13 +81,13 @@
     {
       "id": "gallery-cocktail",
       "description": "A display of catered food at an event.",
-      "imageUrl": "https://images.unsplash.com/photo-1550966871-3cc1b7f4a2fc?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxjYXRlcmVkJTIwZm9vZHxlbnwwfHx8fDE3Njk0MTkyODV8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "https://images.unsplash.com/photo-1550966871-3cc1b7f4a2fc?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxjYXRlcmVkJTIwZm9vZHxlbnwwfHx8fDE3Njk0MTkyODV8MA&ixlib.rb-4.1.0&q=80&w=1080",
       "imageHint": "catered food"
     },
     {
       "id": "gallery-dessert",
       "description": "A beautiful dessert table at an event.",
-      "imageUrl": "https://images.unsplash.com/photo-1551024601-bec78aea704b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxkZXNzZXJ0JTIwdGFibGV8ZW58MHx8fHwxNzY2OTEzODE5fDA&ixlib-rb-4.1.0&q=80&w=1080",
+      "imageUrl": "https://images.unsplash.com/photo-1551024601-bec78aea704b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxkZXNzZXJ0JTIwdGFibGV8ZW58MHx8fHwxNzY2OTEzODE5fDA&ixlib.rb-4.1.0&q=80&w=1080",
       "imageHint": "dessert table"
     },
     {
