@@ -28,7 +28,7 @@ export default function Home() {
   
   const [services] = useLocalStorage<Service[]>('services', []);
   
-  const serviceCategoriesToDisplay = services.length > 0 ? services.reduce((acc, service) => {
+  const serviceCategoriesToDisplay = isClient && services.length > 0 ? services.reduce((acc, service) => {
     let category = acc.find(c => c.title === service.category);
     if (!category) {
         const staticCategory = staticServiceCategories.find(sc => sc.title === service.category);

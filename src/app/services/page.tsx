@@ -14,28 +14,17 @@ const allStaticServices = staticServiceCategories.flatMap(category =>
     category.services.map(service => ({...service, id: service.title.toLowerCase().replace(/ /g, '-'), category: category.title}))
 );
 
-const iconMap = {
-  'Heart': LucideIcons.Heart,
-  'Briefcase': LucideIcons.Briefcase,
-  'PartyPopper': LucideIcons.PartyPopper,
-  'GlassWater': LucideIcons.GlassWater,
-  'Cake': LucideIcons.Cake,
-  'Users': LucideIcons.Users,
-  'UtensilsCrossed': LucideIcons.UtensilsCrossed,
-  'Award': LucideIcons.Award,
-  'Tent': LucideIcons.Tent,
-  'Flower': LucideIcons.Flower,
-  'Lightbulb': LucideIcons.Lightbulb,
-  'Check': LucideIcons.Check,
+const iconMap: { [key: string]: LucideIcons.LucideIcon } = {
+  ...LucideIcons,
 };
 
 function getIcon(service: Service) {
     const iconName = service.icon as string | undefined;
-    if (iconName && iconName in iconMap) {
-        return iconMap[iconName as keyof typeof iconMap];
+    if (iconName && iconMap[iconName]) {
+        return iconMap[iconName];
     }
-    // Fallback logic from original component
-    const titleMap = {
+    // Fallback logic
+    const titleMap: {[key:string]: LucideIcons.LucideIcon} = {
         'Wedding Catering': LucideIcons.Heart,
         'Corporate Catering': LucideIcons.Briefcase,
         'Private Events': LucideIcons.PartyPopper,
@@ -46,7 +35,7 @@ function getIcon(service: Service) {
         'Funeral Catering': LucideIcons.Heart,
         'Buffet Management': LucideIcons.UtensilsCrossed,
     };
-    return titleMap[service.title as keyof typeof titleMap] || LucideIcons.Check;
+    return titleMap[service.title] || LucideIcons.Check;
 }
 
 export default function ServicesPage() {
@@ -85,121 +74,123 @@ export default function ServicesPage() {
             Comprehensive solutions and curated packages to ensure your event is seamless, elegant, and unforgettable.
           </p>
         </div>
-
-        <div className="mt-16 space-y-16">
-          {serviceCategories.map((category) => (
-            <div key={category.title}>
-              <div className="text-center mb-10">
-                <h2 className="text-3xl font-headline font-bold">{category.title}</h2>
-                <p className="mt-2 text-lg text-muted-foreground">{category.description}</p>
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                {category.services.map((service, index) => {
-                  const Icon = getIcon(service as Service);
-                  const imageUrl = service.imageUrl ?? (service as any).image; // compatibility
-                  const serviceId = service.title.toLowerCase().replace(/ /g, '-');
-                  return (
-                    <Card key={index} className="flex flex-col">
-                      <CardHeader>
-                        {imageUrl && (
-                            <div className="relative w-full h-40 mb-4">
-                                <Image 
-                                    src={imageUrl} 
-                                    alt={service.title} 
-                                    fill 
-                                    className="rounded-t-lg object-cover"
-                                    data-ai-hint={service.imageHint}
-                                  />
+        {!isClient ? <div className="text-center py-12">Loading services...</div> :
+        <>
+          <div className="mt-16 space-y-16">
+            {serviceCategories.map((category) => (
+              <div key={category.title}>
+                <div className="text-center mb-10">
+                  <h2 className="text-3xl font-headline font-bold">{category.title}</h2>
+                  <p className="mt-2 text-lg text-muted-foreground">{category.description}</p>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                  {category.services.map((service, index) => {
+                    const Icon = getIcon(service as Service);
+                    const imageUrl = service.imageUrl ?? (service as any).image; // compatibility
+                    const serviceId = service.title.toLowerCase().replace(/ /g, '-');
+                    return (
+                      <Card key={index} className="flex flex-col">
+                        <CardHeader>
+                          {imageUrl && (
+                              <div className="relative w-full h-40 mb-4">
+                                  <Image 
+                                      src={imageUrl} 
+                                      alt={service.title} 
+                                      fill 
+                                      className="rounded-t-lg object-cover"
+                                      data-ai-hint={service.imageHint}
+                                    />
+                              </div>
+                          )}
+                          <div className="flex items-start gap-4">
+                            <div className="flex-shrink-0 mt-1">
+                              <Icon className="h-6 w-6 text-accent" />
                             </div>
-                        )}
-                        <div className="flex items-start gap-4">
-                          <div className="flex-shrink-0 mt-1">
-                            <Icon className="h-6 w-6 text-accent" />
+                            <CardTitle className="flex-grow">{service.title}</CardTitle>
                           </div>
-                          <CardTitle className="flex-grow">{service.title}</CardTitle>
+                        </CardHeader>
+                        <CardContent className="flex-grow space-y-4">
+                          <CardDescription>{service.description}</CardDescription>
+                          {service.eventTypes && (
+                              <div>
+                              <h4 className="font-semibold text-sm mb-2 flex items-center">
+                                  <LucideIcons.Check className="h-4 w-4 mr-2 text-green-600" />
+                                  <span>Events Supported</span>
+                              </h4>
+                              <p className="text-sm text-muted-foreground">{service.eventTypes}</p>
+                              </div>
+                          )}
+                        </CardContent>
+                        <div className="p-6 pt-0">
+                          <Button asChild className="w-full">
+                            <Link href={`/booking?service=${serviceId}`}>Book This Service</Link>
+                          </Button>
                         </div>
-                      </CardHeader>
-                      <CardContent className="flex-grow space-y-4">
-                        <CardDescription>{service.description}</CardDescription>
-                         {service.eventTypes && (
-                            <div>
-                            <h4 className="font-semibold text-sm mb-2 flex items-center">
-                                <LucideIcons.Check className="h-4 w-4 mr-2 text-green-600" />
-                                <span>Events Supported</span>
-                            </h4>
-                            <p className="text-sm text-muted-foreground">{service.eventTypes}</p>
-                            </div>
-                         )}
-                      </CardContent>
-                      <div className="p-6 pt-0">
-                        <Button asChild className="w-full">
-                          <Link href={`/booking?service=${serviceId}`}>Book This Service</Link>
-                        </Button>
-                      </div>
-                    </Card>
-                  )
-                })}
+                      </Card>
+                    )
+                  })}
+                </div>
               </div>
-            </div>
-          ))}
-        </div>
-
-        <div className="mt-24 pt-16 border-t">
-          <div className="text-center">
-            <h2 className="text-4xl font-headline font-extrabold tracking-tight text-primary">
-              Our Packages
-            </h2>
-            <p className="mt-4 max-w-2xl mx-auto text-xl text-muted-foreground">
-              Curated experiences designed to meet the needs of your special occasion.
-            </p>
-          </div>
-
-          <div className="mt-16 grid grid-cols-1 lg:grid-cols-3 gap-8">
-            {(isClient ? packages : staticPackages).map((pkg, index) => (
-              <Card key={index} className="flex flex-col bg-secondary">
-                <CardHeader>
-                  {pkg.imageUrl && (
-                    <div className="relative w-full h-48 mb-4">
-                        <Image
-                        src={pkg.imageUrl ?? (pkg as any).image}
-                        alt={pkg.title}
-                        fill
-                        className="rounded-t-lg object-cover"
-                        />
-                    </div>
-                  )}
-                  <CardTitle className="font-headline text-2xl">{pkg.title}</CardTitle>
-                  <CardDescription>{pkg.description}</CardDescription>
-                </CardHeader>
-                <CardContent className="flex-grow">
-                  <p className="font-semibold text-sm text-muted-foreground mb-4">{pkg.guestCount}</p>
-                  <ul className="space-y-3">
-                    {pkg.features.map((feature, fIndex) => (
-                      <li key={fIndex} className="flex items-start">
-                        <LucideIcons.Check className="h-5 w-5 text-green-600 mr-3 flex-shrink-0 mt-0.5" />
-                        <span className="text-muted-foreground">{feature}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </CardContent>
-                <CardFooter>
-                  <Button asChild className="w-full">
-                    <Link href="/booking">Request a Quote</Link>
-                  </Button>
-                </CardFooter>
-              </Card>
             ))}
           </div>
-          
-          <div className="mt-20 text-center">
-              <h3 className="text-2xl font-headline font-bold">Need a Custom Package?</h3>
-              <p className="mt-2 text-lg text-muted-foreground">We are happy to create a bespoke package tailored to your exact needs.</p>
-              <Button asChild className="mt-6" size="lg">
-                  <Link href="/contact">Contact Us</Link>
-              </Button>
-          </div>
-        </div>
 
+          <div className="mt-24 pt-16 border-t">
+            <div className="text-center">
+              <h2 className="text-4xl font-headline font-extrabold tracking-tight text-primary">
+                Our Packages
+              </h2>
+              <p className="mt-4 max-w-2xl mx-auto text-xl text-muted-foreground">
+                Curated experiences designed to meet the needs of your special occasion.
+              </p>
+            </div>
+
+            <div className="mt-16 grid grid-cols-1 lg:grid-cols-3 gap-8">
+              {packages.map((pkg, index) => (
+                <Card key={index} className="flex flex-col bg-secondary">
+                  <CardHeader>
+                    {pkg.imageUrl && (
+                      <div className="relative w-full h-48 mb-4">
+                          <Image
+                          src={pkg.imageUrl ?? (pkg as any).image}
+                          alt={pkg.title}
+                          fill
+                          className="rounded-t-lg object-cover"
+                          />
+                      </div>
+                    )}
+                    <CardTitle className="font-headline text-2xl">{pkg.title}</CardTitle>
+                    <CardDescription>{pkg.description}</CardDescription>
+                  </CardHeader>
+                  <CardContent className="flex-grow">
+                    <p className="font-semibold text-sm text-muted-foreground mb-4">{pkg.guestCount}</p>
+                    <ul className="space-y-3">
+                      {pkg.features.map((feature, fIndex) => (
+                        <li key={fIndex} className="flex items-start">
+                          <LucideIcons.Check className="h-5 w-5 text-green-600 mr-3 flex-shrink-0 mt-0.5" />
+                          <span className="text-muted-foreground">{feature}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </CardContent>
+                  <CardFooter>
+                    <Button asChild className="w-full">
+                      <Link href="/booking">Request a Quote</Link>
+                    </Button>
+                  </CardFooter>
+                </Card>
+              ))}
+            </div>
+            
+            <div className="mt-20 text-center">
+                <h3 className="text-2xl font-headline font-bold">Need a Custom Package?</h3>
+                <p className="mt-2 text-lg text-muted-foreground">We are happy to create a bespoke package tailored to your exact needs.</p>
+                <Button asChild className="mt-6" size="lg">
+                    <Link href="/contact">Contact Us</Link>
+                </Button>
+            </div>
+          </div>
+        </>
+      }
       </div>
     </div>
   );
