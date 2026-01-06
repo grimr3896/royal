@@ -51,14 +51,14 @@ function getIcon(service: Service) {
 
 export default function ServicesPage() {
   const [services] = useLocalStorage<Service[]>('services', allStaticServices);
-  const [packages] = useLocalStorage<Omit<Package, 'id'>[]>('packages', staticPackages);
+  const [packages] = useLocalStorage<Package[]>('packages', staticPackages);
   const [isClient, setIsClient] = useState(false);
 
   useEffect(() => {
     setIsClient(true);
   }, []);
   
-  const serviceCategories = services.reduce((acc, service) => {
+  const serviceCategories = isClient ? services.reduce((acc, service) => {
     let category = acc.find(c => c.title === service.category);
     if (!category) {
         const staticCategory = staticServiceCategories.find(sc => sc.title === service.category);
@@ -71,7 +71,7 @@ export default function ServicesPage() {
     }
     category.services.push(service);
     return acc;
-  }, [] as ServiceCategory[]);
+  }, [] as ServiceCategory[]) : staticServiceCategories;
 
 
   return (
@@ -87,7 +87,7 @@ export default function ServicesPage() {
         </div>
 
         <div className="mt-16 space-y-16">
-          {(isClient ? serviceCategories : staticServiceCategories).map((category) => (
+          {serviceCategories.map((category) => (
             <div key={category.title}>
               <div className="text-center mb-10">
                 <h2 className="text-3xl font-headline font-bold">{category.title}</h2>

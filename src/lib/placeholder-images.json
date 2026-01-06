@@ -27,55 +27,55 @@
     {
       "id": "avatar-1",
       "description": "A smiling African couple.",
-      "imageUrl": "https://images.unsplash.com/photo-1538642421382-b7f1b95b5a74?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxhZnJpY2FuJTIwY291cGxlfGVufDB8fHx8MTc2ODc1MDIzMHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "https://images.unsplash.com/photo-1538642421382-b7f1b95b5a74?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxhZnJpY2FuJTIwY291cGxlfGVufDB8fHx8MTc2ODc1MDIzMHww&ixlib-rb-4.1.0&q=80&w=1080",
       "imageHint": "african couple"
     },
     {
       "id": "avatar-2",
       "description": "An elegant, older African woman.",
-      "imageUrl": "https://images.unsplash.com/photo-1623583991194-52613aa1618c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxlbGRlcmx5JTIwYWZyaWNhbiUyMHdvbWFufGVufDB8fHx8MTc2ODc1MDIzMHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "https://images.unsplash.com/photo-1623583991194-52613aa1618c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxlbGRlcmx5JTIwYWZyaWNhbiUyMHdvbWFufGVufDB8fHx8MTc2ODc1MDIzMHww&ixlib-rb-4.1.0&q=80&w=1080",
       "imageHint": "woman portrait"
     },
     {
       "id": "avatar-3",
       "description": "A professional African man in business attire.",
-      "imageUrl": "https://images.unsplash.com/photo-1596075780750-8124911472b2?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxhZnJpY2FuJTIwbWFufGVufDB8fHx8MTc2ODc1MDIzMHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "https://images.unsplash.com/photo-1596075780750-8124911472b2?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxhZnJpY2FuJTIwbWFufGVufDB8fHx8MTc2ODc1MDIzMHww&ixlib-rb-4.1.0&q=80&w=1080",
       "imageHint": "man portrait"
     },
     {
       "id": "service-wedding",
       "description": "A beautiful wedding reception setup.",
-      "imageUrl": "https://images.unsplash.com/photo-1522968439036-e6338d48381f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHx3ZWRkaW5nJTIwcmVjZXB0aW9ufGVufDB8fHx8MTc2OTE3Njc2N3ww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "https://images.unsplash.com/photo-1522968439036-e6338d48381f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHx3ZWRkaW5nJTIwcmVjZXB0aW9ufGVufDB8fHx8MTc2OTE3Njc2N3ww&ixlib-rb-4.1.0&q=80&w=1080",
       "imageHint": "wedding reception"
     },
     {
       "id": "service-funeral",
       "description": "A quiet and respectful gathering.",
-      "imageUrl": "https://images.unsplash.com/photo-1594911145154-1b4d27dd976d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxxdWlldCUyMGdhdGhlcmluZ3xlbnwwfHx8fDE3NjkxNzY3Njd8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "https://images.unsplash.com/photo-1594911145154-1b4d27dd976d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxxdWlldCUyMGdhdGhlcmluZ3xlbnwwfHx8fDE3NjkxNzY3Njd8MA&ixlib-rb-4.1.0&q=80&w=1080",
       "imageHint": "quiet gathering"
     },
     {
       "id": "service-corporate",
       "description": "A professional business meeting with catering.",
-      "imageUrl": "https://images.unsplash.com/photo-1556761175-b413da4baf72?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxidXNpbmVzcyUyMG1lZXRpbmd8ZW58MHx8fHwxNzY5MTc2NzY3fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "https://images.unsplash.com/photo-1556761175-b413da4baf72?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxidXNpbmVzcyUyMG1lZXRpbmd8ZW58MHx8fHwxNzY5MTc2NzY3fDA&ixlib-rb-4.1.0&q=80&w=1080",
       "imageHint": "business meeting"
     },
     {
       "id": "service-private",
       "description": "A happy family celebrating together.",
-      "imageUrl": "https://images.unsplash.com/photo-1537884944318-390069bb8665?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxmYW1pbHklMjBjZWxlYnJhdGlvbnxlbnwwfHx8fDE3NjkxNzY3Njd8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "https://images.unsplash.com/photo-1537884944318-390069bb8665?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxmYW1pbHklMjBjZWxlYnJhdGlvbnxlbnwwfHx8fDE3NjkxNzY3Njd8MA&ixlib-rb-4.1.0&q=80&w=1080",
       "imageHint": "family celebration"
     },
     {
       "id": "service-staff",
       "description": "A professional server at an event.",
-      "imageUrl": "https://images.unsplash.com/photo-1587574293344-3d9646433895?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxwcm9mZXNzaW9uYWwlMjBzZXJ2ZXJ8ZW58MHx8fHwxNzY5MTc2NzY3fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "https://images.unsplash.com/photo-1587574293344-3d9646433895?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxwcm9mZXNzaW9uYWwlMjBzZXJ2ZXJ8ZW58MHx8fHwxNzY5MTc2NzY3fDA&ixlib-rb-4.1.0&q=80&w=1080",
       "imageHint": "professional server"
     },
     {
       "id": "service-decoration",
       "description": "Elegant event decor with lighting.",
-      "imageUrl": "https://images.unsplash.com/photo-1519688384-3619f9f53558?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxldmVudCUyMGRlY29yfGVufDB8fHx8fDE3NjkxNzY3Njd8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "https://images.unsplash.com/photo-1519688384-3619f9f53558?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxldmVudCUyMGRlY29yfGVufDB8fHx8fDE3NjkxNzY3Njd8MA&ixlib-rb-4.1.0&q=80&w=1080",
       "imageHint": "event decor"
     },
     {

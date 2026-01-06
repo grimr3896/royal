@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import Image from 'next/image';
@@ -76,9 +77,13 @@ export default function AboutContactPage() {
         return (
             <div className="bg-background">
                 <div className="container mx-auto max-w-7xl py-16 px-4 sm:px-6 lg:py-24 lg:px-8">
-                    <div className="animate-pulse">
-                        <div className="h-10 bg-muted rounded w-1/3 mx-auto"></div>
-                        <div className="h-6 bg-muted rounded w-1/2 mx-auto mt-4"></div>
+                     <div className="text-center">
+                        <h1 className="text-4xl font-headline font-extrabold tracking-tight sm:text-5xl lg:text-6xl text-primary">
+                            {defaultAboutContent.story.supertitle}
+                        </h1>
+                        <p className="mt-4 max-w-2xl mx-auto text-xl text-muted-foreground">
+                            {defaultAboutContent.story.subtitle}
+                        </p>
                     </div>
                 </div>
             </div>

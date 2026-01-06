@@ -28,7 +28,7 @@ export default function Home() {
   
   const [services] = useLocalStorage<Service[]>('services', []);
   
-  const serviceCategoriesToDisplay = services.reduce((acc, service) => {
+  const serviceCategoriesToDisplay = services.length > 0 ? services.reduce((acc, service) => {
     let category = acc.find(c => c.title === service.category);
     if (!category) {
         const staticCategory = staticServiceCategories.find(sc => sc.title === service.category);
@@ -43,7 +43,7 @@ export default function Home() {
         category.services.push(service);
     }
     return acc;
-  }, [] as ServiceCategory[]);
+  }, [] as ServiceCategory[]) : staticServiceCategories;
 
   
   const heroImage = isClient && heroImageUrl ? {imageUrl: heroImageUrl, description: 'Custom hero image', imageHint: 'event table'} : defaultHeroImage;
@@ -57,7 +57,34 @@ export default function Home() {
     return (
         <div className="flex flex-col min-h-screen">
           <main className="flex-1">
-            <section className="relative h-[60vh] md:h-[80vh] w-full flex items-center justify-center text-center text-white bg-secondary animate-pulse">
+            <section className="relative h-[60vh] md:h-[80vh] w-full flex items-center justify-center text-center text-white bg-secondary">
+                 {defaultHeroImage && (
+                    <Image
+                        src={defaultHeroImage.imageUrl}
+                        alt={defaultHeroImage.description}
+                        fill
+                        className="object-cover"
+                        priority
+                        data-ai-hint={defaultHeroImage.imageHint}
+                    />
+                 )}
+                 <div className="absolute inset-0 bg-black/50" />
+                 <div className="relative z-10 max-w-4xl mx-auto px-4">
+                    <h1 className="text-4xl md:text-6xl font-headline font-bold tracking-tight">
+                    Exceptional Catering & Event Services for Life’s Most Important Moments
+                    </h1>
+                    <p className="mt-6 text-lg md:text-xl max-w-2xl mx-auto">
+                    From intimate gatherings to grand celebrations, we provide exquisite food and professional service with a personal touch.
+                    </p>
+                    <div className="mt-10 flex flex-col sm:flex-row gap-4 justify-center">
+                    <Button size="lg" asChild>
+                        <Link href="/booking">Book Our Services</Link>
+                    </Button>
+                    <Button size="lg" variant="secondary" asChild>
+                        <Link href="/packages">View Our Packages</Link>
+                    </Button>
+                    </div>
+                </div>
             </section>
           </main>
         </div>
@@ -145,8 +172,7 @@ export default function Home() {
                             </div>
                             <div className="ml-4">
                                 <h3 className="text-lg font-headline font-semibold">Attention to Detail</h3>
-                                <p className="mt-1 text-muted-foreground text-sm">From menu planning to venue decoration, we perfect every detail.</p>
-                            </div>
+                                <p className="mt-1 text-muted-foreground text-sm">From menu planning to venue decoration, we perfect every detail.</p>                            </div>
                         </div>
                     </div>
                 </div>
@@ -166,7 +192,7 @@ export default function Home() {
                         </p>
                     </div>
                     <div className="mt-8 grid grid-cols-1 gap-6">
-                        {(serviceCategoriesToDisplay.length > 0 ? serviceCategoriesToDisplay : staticServiceCategories).slice(0,3).map((category, index) => (
+                        {serviceCategoriesToDisplay.slice(0,3).map((category, index) => (
                              <Card key={index} className="flex flex-col sm:flex-row items-center bg-background/70">
                                 <CardHeader className="p-4">
                                     <CardTitle className="text-base">{category.title}</CardTitle>
